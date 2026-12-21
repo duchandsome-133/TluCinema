@@ -108,7 +108,7 @@ export default function StaffPage() {
     try {
       const res = await apiFetch(`/api/staff/orders/${orderId}/print`, { method: 'POST' });
       if (foundOrder?.id === orderId) setFoundOrder(res.order);
-      showToast('Đã ghi nhận lần in vé (BR-12).');
+      showToast('Đã ghi nhận lần in vé.');
     } catch (err) {
       showToast(err.message, 'error');
     }
@@ -171,7 +171,7 @@ export default function StaffPage() {
   };
 
   return (
-    <div className="max-w-[1200px] mx-auto px-4 py-8">
+    <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-[#03599d] pb-4 mb-6">
         <div>
           <h1 className="font-oswald uppercase text-3xl font-bold text-[#03599d] flex items-center gap-2">
@@ -244,13 +244,13 @@ export default function StaffPage() {
 
                 {foundOrder.do_tuoi !== 'P' && (
                   <p className="text-xs bg-amber-50 border border-amber-200 text-amber-800 rounded-lg p-2.5">
-                    Lưu ý BR-03: Phim giới hạn độ tuổi <strong>{foundOrder.do_tuoi}</strong> — vui lòng kiểm tra giấy tờ tùy thân khi soát vé.
+                    Lưu ý: Phim giới hạn độ tuổi <strong>{foundOrder.do_tuoi}</strong> — vui lòng kiểm tra giấy tờ tùy thân khi soát vé.
                   </p>
                 )}
 
                 {foundOrder.combos?.length > 0 && (
                   <div className="bg-slate-50 rounded-xl p-3 space-y-2 border border-slate-200">
-                    <p className="text-xs font-bold uppercase text-slate-600 flex items-center gap-1"><Popcorn className="w-4 h-4 text-[#f97316]" /> Combo bắp nước (FR-51)</p>
+                    <p className="text-xs font-bold uppercase text-slate-600 flex items-center gap-1"><Popcorn className="w-4 h-4 text-[#f97316]" /> Combo bắp nước</p>
                     {foundOrder.combos.map((c) => (
                       <div key={c.id} className="flex items-center justify-between text-sm">
                         <span>{c.so_luong}x <strong>{c.ten}</strong></span>

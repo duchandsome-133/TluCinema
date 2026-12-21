@@ -7,7 +7,7 @@ export default function MovieCard({ movie }) {
   const { setTrailerUrl, setShowtimeMovie } = useApp();
 
   return (
-    <article className="group flex flex-col bg-white rounded-xl overflow-hidden transition-all duration-300 hover:-translate-y-1">
+    <article className="group flex flex-col bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 p-2.5">
       {/* Poster wrapper */}
       <div className="relative aspect-[2/3] rounded-xl overflow-hidden shadow-md bg-slate-100">
         {movie.nhan_hot ? <div className="movie-ribbon">HOT</div> : null}
@@ -59,19 +59,19 @@ export default function MovieCard({ movie }) {
       </div>
 
       {/* Metadata */}
-      <div className="pt-3 flex-1 flex flex-col">
+      <div className="pt-4 px-1 pb-1 flex-1 flex flex-col">
         <Link to={`/phim/${movie.id}`}>
-          <h3 className="font-oswald font-bold text-[18px] leading-snug text-[#03599d] hover:text-[#f97316] transition line-clamp-1 uppercase">
+          <h3 className="font-oswald font-bold text-xl leading-snug text-[#03599d] hover:text-[#f97316] transition line-clamp-1 uppercase">
             {movie.ten}
           </h3>
         </Link>
 
-        <div className="mt-1.5 space-y-0.5 text-[13px] text-slate-600 flex-1">
+        <div className="mt-2 space-y-1 text-sm text-slate-600 flex-1">
           <p className="line-clamp-1">
             <strong className="text-slate-800">Thể loại:</strong> {movie.the_loai}
           </p>
-          <p className="flex items-center gap-1">
-            <Clock className="w-3.5 h-3.5 text-slate-400" />
+          <p className="flex items-center gap-1.5">
+            <Clock className="w-4 h-4 text-slate-400" />
             <strong className="text-slate-800">Thời lượng:</strong> {movie.thoi_luong} phút
           </p>
         </div>
@@ -79,7 +79,7 @@ export default function MovieCard({ movie }) {
         {/* Buy ticket CTA */}
         <button
           onClick={() => setShowtimeMovie(movie)}
-          className="mt-3 w-full py-2.5 rounded-md btn-beta font-oswald font-bold text-sm uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
+          className="mt-4 w-full py-3 rounded-xl btn-beta font-oswald font-bold text-[15px] uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
         >
           <Ticket className="w-4 h-4" />
           {movie.trang_thai === 'sap_chieu' ? 'Xem lịch / Chi tiết' : 'Mua vé'}

@@ -9,42 +9,130 @@ const { addMinutesLocal, getTicketPrices, getOrderDetail } = require('../utils/h
 const router = express.Router();
 router.use(requireRole('quan_tri'));
 
+async function getRoomBufferMinutes(phongId, chiNhanhId, tx = null) {
+  const keys = [`room_buffer_${phongId}`, `branch_buffer_${chiNhanhId}`, 'showtime_buffer_minutes'];
+  const rows = await query(
+    `SELECT khoa, gia_tri FROM dbo.cau_hinh WHERE khoa IN (@k1, @k2, @k3)`,
+    { k1: keys[0], k2: keys[1], k3: keys[2] },
+    tx
+  );
+  const map = {};
+  for (const r of rows) map[r.khoa] = Number(r.gia_tri);
+  if (Number.isFinite(map[keys[0]]) && map[keys[0]] >= 0) return map[keys[0]];
+  if (Number.isFinite(map[keys[1]]) && map[keys[1]] >= 0) return map[keys[1]];
+  if (Number.isFinite(map[keys[2]]) && map[keys[2]] >= 0) return map[keys[2]];
+  return 0;
+}
+
+function fmtHM(dt) {
+  if (!dt) return '--:--';
+  if (dt instanceof Date) {
+    return `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')} ${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}`;
+  }
+  const s = String(dt).replace('T', ' ');
+  return `${s.slice(11, 16)} ${s.slice(8, 10)}/${s.slice(5, 7)}`;
+}
+
+async function findRoomConflict({ phongId, chiNhanhId, startDate, durationMin, excludeShowtimeId = null, tx = null, lock = false }) {
+  const buffer = await getRoomBufferMinutes(phongId, chiNhanhId, tx);
+  const checkStart = addMinutesLocal(startDate, -buffer);
+  const checkEnd = addMinutesLocal(startDate, Number(durationMin) + buffer);
+  const lockHint = lock ? 'WITH (UPDLOCK, HOLDLOCK)' : '';
+  const excludeSql = excludeShowtimeId ? 'AND s.id != @excludeId' : '';
+  const conflict = await queryOne(
+    `SELECT TOP (1) s.*, p.ten AS ten_phim
+     FROM dbo.suat_chieu s ${lockHint}
+     JOIN dbo.phim p ON p.id = s.phim_id
+     WHERE s.phong_id = @phongId AND s.trang_thai = N'mo_ban' ${excludeSql}
+       AND s.gio_bat_dau < @checkEnd AND s.gio_ket_thuc > @checkStart
+     ORDER BY s.gio_bat_dau ASC`,
+    { phongId, excludeId: excludeShowtimeId, checkEnd, checkStart },
+    tx
+  );
+  return { conflict, buffer };
+}
+
+function buildRevenueWhere({ branchId, fromDate, toDate }, alias = 'd') {
+  const params = {};
+  let where = ` ${alias}.trang_thai IN (N'da_thanh_toan', N'da_su_dung')
+    AND NOT EXISTS (SELECT 1 FROM dbo.yeu_cau_hoan_tien y WHERE y.don_hang_id = ${alias}.id)`;
+  if (branchId) {
+    where += ` AND ${alias}.chi_nhanh_id = @branchId`;
+    params.branchId = Number(branchId);
+  }
+  if (fromDate) {
+    where += ` AND CAST(${alias}.created_at AS DATE) >= @fromDate`;
+    params.fromDate = String(fromDate).slice(0, 10);
+  }
+  if (toDate) {
+    where += ` AND CAST(${alias}.created_at AS DATE) <= @toDate`;
+    params.toDate = String(toDate).slice(0, 10);
+  }
+  return { where, params };
+}
+
 // ===== DASHBOARD SUMMARY =====
 router.get('/summary', async (req, res) => {
   try {
-    const branchId = req.query.branchId ? Number(req.query.branchId) : null;
-    const params = branchId ? { branchId } : {};
-    const whereBranch = branchId ? ` AND d.chi_nhanh_id = @branchId` : '';
+    const { branchId, fromDate, toDate } = req.query;
+    const { where, params } = buildRevenueWhere({ branchId, fromDate, toDate }, 'd');
+
     const stats = await queryOne(
       `SELECT
-         COALESCE(SUM(CASE WHEN d.trang_thai IN (N'da_thanh_toan', N'da_su_dung') THEN d.tong_tien ELSE 0 END), 0) AS doanh_thu,
-         SUM(CASE WHEN d.trang_thai IN (N'da_thanh_toan', N'da_su_dung') THEN 1 ELSE 0 END) AS don_thanh_cong,
-         SUM(CASE WHEN d.trang_thai = N'da_huy' THEN 1 ELSE 0 END) AS don_huy,
-         SUM(CASE WHEN d.kenh_ban = N'online' AND d.trang_thai IN (N'da_thanh_toan', N'da_su_dung') THEN 1 ELSE 0 END) AS don_online,
-         SUM(CASE WHEN d.kenh_ban = N'tai_quay' AND d.trang_thai IN (N'da_thanh_toan', N'da_su_dung') THEN 1 ELSE 0 END) AS don_tai_quay
+         COALESCE(SUM(d.tien_ve + d.tien_combo), 0) AS doanh_thu,
+         COALESCE(SUM(d.tien_ve), 0) AS doanh_thu_ve,
+         COALESCE(SUM(d.tien_combo), 0) AS doanh_thu_combo,
+         COALESCE(SUM(d.giam_gia), 0) AS tong_giam_gia,
+         COALESCE(SUM(d.tong_tien), 0) AS thuc_thu,
+         COUNT(*) AS don_thanh_cong,
+         SUM(CASE WHEN d.kenh_ban = N'online' THEN 1 ELSE 0 END) AS don_online,
+         SUM(CASE WHEN d.kenh_ban = N'tai_quay' THEN 1 ELSE 0 END) AS don_tai_quay
        FROM dbo.don_hang d
-       WHERE 1=1 ${whereBranch}`,
+       WHERE ${where}`,
       params
     );
+
+    let cancelWhere = ` d.trang_thai = N'da_huy'`;
+    if (branchId) cancelWhere += ` AND d.chi_nhanh_id = @branchId`;
+    if (fromDate) cancelWhere += ` AND CAST(d.created_at AS DATE) >= @fromDate`;
+    if (toDate) cancelWhere += ` AND CAST(d.created_at AS DATE) <= @toDate`;
+    const cancelStats = await queryOne(`SELECT COUNT(*) AS don_huy FROM dbo.don_hang d WHERE ${cancelWhere}`, params);
+
+    let refundWhere = ` y.trang_thai = N'cho_xu_ly'`;
+    if (branchId) refundWhere += ` AND d.chi_nhanh_id = @branchId`;
+    if (fromDate) refundWhere += ` AND CAST(y.created_at AS DATE) >= @fromDate`;
+    if (toDate) refundWhere += ` AND CAST(y.created_at AS DATE) <= @toDate`;
+    const pendingRefundStats = await queryOne(
+      `SELECT COUNT(*) AS cnt, COALESCE(SUM(y.so_tien_hoan), 0) AS total_amt
+       FROM dbo.yeu_cau_hoan_tien y
+       JOIN dbo.don_hang d ON d.id = y.don_hang_id
+       WHERE ${refundWhere}`,
+      params
+    );
+
     const totalMovies = (await queryOne(`SELECT COUNT(*) AS c FROM dbo.phim WHERE is_deleted = 0`)).c;
     const totalCustomers = (await queryOne(`SELECT COUNT(*) AS c FROM dbo.nguoi_dung WHERE vai_tro = N'khach_hang'`)).c;
-    const pendingRefunds = (await queryOne(`SELECT COUNT(*) AS c FROM dbo.yeu_cau_hoan_tien WHERE trang_thai = N'cho_xu_ly'`)).c;
     const totalTickets = (await queryOne(
       `SELECT COUNT(*) AS c FROM dbo.ve v
        JOIN dbo.don_hang d ON d.id = v.don_hang_id
-       WHERE v.trang_thai IN (N'hop_le', N'da_su_dung') ${whereBranch}`,
+       WHERE v.trang_thai IN (N'hop_le', N'da_su_dung') AND ${where}`,
       params
     )).c;
 
     res.json({
       doanh_thu: stats.doanh_thu || 0,
+      doanh_thu_ve: stats.doanh_thu_ve || 0,
+      doanh_thu_combo: stats.doanh_thu_combo || 0,
+      tong_giam_gia: stats.tong_giam_gia || 0,
+      thuc_thu: stats.thuc_thu || 0,
       don_thanh_cong: stats.don_thanh_cong || 0,
-      don_huy: stats.don_huy || 0,
+      don_huy: cancelStats?.don_huy || 0,
       don_online: stats.don_online || 0,
       don_tai_quay: stats.don_tai_quay || 0,
       tong_phim: totalMovies,
       tong_khach_hang: totalCustomers,
-      hoan_tien_cho_xu_ly: pendingRefunds,
+      hoan_tien_cho_xu_ly: pendingRefundStats?.cnt || 0,
+      tien_cho_hoan: pendingRefundStats?.total_amt || 0,
       tong_ve_ban: totalTickets,
     });
   } catch (err) {
@@ -128,24 +216,63 @@ router.post('/movies', async (req, res) => {
 router.put('/movies/:id', async (req, res) => {
   try {
     const id = Number(req.params.id);
-    const old = await queryOne(`SELECT * FROM dbo.phim WHERE id = @id`, { id });
-    if (!old) return res.status(404).json({ error: 'Không tìm thấy phim.' });
-    const b = { ...old, ...req.body };
-    await exec(
-      `UPDATE dbo.phim SET ten=@ten, mo_ta=@mo_ta, dao_dien=@dao_dien, dien_vien=@dien_vien,
-         thoi_luong=@thoi_luong, the_loai=@the_loai, do_tuoi=@do_tuoi, ngay_khoi_chieu=@ngay_khoi_chieu,
-         dinh_dang=@dinh_dang, poster=@poster, trailer=@trailer, nhan_hot=@nhan_hot, trang_thai=@trang_thai
-       WHERE id=@id`,
-      {
-        id, ten: b.ten, mo_ta: b.mo_ta, dao_dien: b.dao_dien, dien_vien: b.dien_vien,
-        thoi_luong: Number(b.thoi_luong), the_loai: b.the_loai, do_tuoi: b.do_tuoi,
-        ngay_khoi_chieu: String(b.ngay_khoi_chieu).slice(0, 10), dinh_dang: b.dinh_dang,
-        poster: b.poster, trailer: b.trailer, nhan_hot: b.nhan_hot ? 1 : 0, trang_thai: b.trang_thai,
+    const updated = await transaction(async (tx) => {
+      const old = await queryOne(`SELECT * FROM dbo.phim WHERE id = @id`, { id }, tx);
+      if (!old) throw { status: 404, message: 'Không tìm thấy phim.' };
+      const b = { ...old, ...req.body };
+      const newDuration = Number(b.thoi_luong);
+      if (!newDuration || newDuration <= 0) throw { status: 400, message: 'Thời lượng phim phải lớn hơn 0.' };
+
+      if (newDuration !== Number(old.thoi_luong)) {
+        const activeShows = await query(
+          `SELECT s.*, ph.ten_phong, ph.chi_nhanh_id, c.ten AS ten_chi_nhanh
+           FROM dbo.suat_chieu s
+           JOIN dbo.phong_chieu ph ON ph.id = s.phong_id
+           JOIN dbo.chi_nhanh c ON c.id = ph.chi_nhanh_id
+           WHERE s.phim_id = @id AND s.trang_thai = N'mo_ban' AND s.gio_ket_thuc >= GETDATE()`,
+          { id },
+          tx
+        );
+        for (const s of activeShows) {
+          const startDate = s.gio_bat_dau instanceof Date ? s.gio_bat_dau : new Date(String(s.gio_bat_dau).replace(' ', 'T'));
+          const newEndStr = addMinutesLocal(startDate, newDuration);
+          const { conflict, buffer } = await findRoomConflict({
+            phongId: s.phong_id,
+            chiNhanhId: s.chi_nhanh_id,
+            startDate,
+            durationMin: newDuration,
+            excludeShowtimeId: s.id,
+            tx,
+            lock: true,
+          });
+          if (conflict) {
+            throw {
+              status: 409,
+              message: `Không thể đổi thời lượng thành ${newDuration} phút vì suất chiếu tại ${s.ten_chi_nhanh} - ${s.ten_phong} (${fmtHM(s.gio_bat_dau)}) sẽ bị trùng với "${conflict.ten_phim}" (${fmtHM(conflict.gio_bat_dau)} - ${fmtHM(conflict.gio_ket_thuc)}, nghỉ ${buffer}p).`,
+            };
+          }
+          await exec(`UPDATE dbo.suat_chieu SET gio_ket_thuc = @end WHERE id = @sid`, { end: newEndStr, sid: s.id }, tx);
+        }
       }
-    );
-    res.json(await queryOne(`SELECT * FROM dbo.phim WHERE id = @id`, { id }));
+
+      await exec(
+        `UPDATE dbo.phim SET ten=@ten, mo_ta=@mo_ta, dao_dien=@dao_dien, dien_vien=@dien_vien,
+           thoi_luong=@thoi_luong, the_loai=@the_loai, do_tuoi=@do_tuoi, ngay_khoi_chieu=@ngay_khoi_chieu,
+           dinh_dang=@dinh_dang, poster=@poster, trailer=@trailer, nhan_hot=@nhan_hot, trang_thai=@trang_thai
+         WHERE id=@id`,
+        {
+          id, ten: b.ten, mo_ta: b.mo_ta, dao_dien: b.dao_dien, dien_vien: b.dien_vien,
+          thoi_luong: newDuration, the_loai: b.the_loai, do_tuoi: b.do_tuoi,
+          ngay_khoi_chieu: b.ngay_khoi_chieu instanceof Date ? b.ngay_khoi_chieu.toISOString().slice(0, 10) : String(b.ngay_khoi_chieu).slice(0, 10),
+          dinh_dang: b.dinh_dang, poster: b.poster, trailer: b.trailer, nhan_hot: b.nhan_hot ? 1 : 0, trang_thai: b.trang_thai,
+        },
+        tx
+      );
+      return await queryOne(`SELECT * FROM dbo.phim WHERE id = @id`, { id }, tx);
+    });
+    res.json(updated);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(err.status || 500).json({ error: err.message });
   }
 });
 
@@ -233,13 +360,118 @@ router.put('/seats/:id/toggle-type', async (req, res) => {
   }
 });
 
-// ===== FR-22 & FR-35: SHOWTIMES =====
+// ===== SHOWTIMES & SMART SCHEDULING =====
+router.get('/showtimes/buffer-config', async (req, res) => {
+  try {
+    const rows = await query(
+      `SELECT khoa, gia_tri, mo_ta FROM dbo.cau_hinh
+       WHERE khoa = N'showtime_buffer_minutes' OR khoa LIKE N'branch_buffer_%' OR khoa LIKE N'room_buffer_%'`
+    );
+    const map = {};
+    for (const r of rows) map[r.khoa] = Number(r.gia_tri);
+    res.json({
+      global: Number.isFinite(map.showtime_buffer_minutes) ? map.showtime_buffer_minutes : 0,
+      map,
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.put('/showtimes/buffer-config', async (req, res) => {
+  try {
+    const { scope = 'global', targetId, minutes } = req.body || {};
+    const val = Math.max(0, Math.min(120, Number(minutes) || 0));
+    const khoa =
+      scope === 'room' && targetId ? `room_buffer_${Number(targetId)}`
+      : scope === 'branch' && targetId ? `branch_buffer_${Number(targetId)}`
+      : 'showtime_buffer_minutes';
+    const mo_ta =
+      scope === 'room' ? `Thời gian nghỉ giữa 2 suất chiếu của phòng #${targetId} (phút)`
+      : scope === 'branch' ? `Thời gian nghỉ giữa 2 suất chiếu của chi nhánh #${targetId} (phút)`
+      : 'Thời gian nghỉ mặc định giữa 2 suất chiếu (phút)';
+    await exec(
+      `MERGE dbo.cau_hinh AS target
+       USING (SELECT @khoa AS khoa) AS src ON target.khoa = src.khoa
+       WHEN MATCHED THEN UPDATE SET gia_tri = @val, mo_ta = @mo_ta
+       WHEN NOT MATCHED THEN INSERT (khoa, gia_tri, mo_ta) VALUES (@khoa, @val, @mo_ta);`,
+      { khoa, val: String(val), mo_ta }
+    );
+    res.json({ khoa, minutes: val, message: `Đã cập nhật thời gian nghỉ thành ${val} phút.` });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.get('/showtimes/availability', async (req, res) => {
+  try {
+    const { movieId, gioBatDau, excludeShowtimeId } = req.query;
+    if (!movieId || !gioBatDau) return res.status(400).json({ error: 'Thiếu movieId hoặc gioBatDau.' });
+    const movie = await queryOne(`SELECT * FROM dbo.phim WHERE id = @id AND is_deleted = 0`, { id: Number(movieId) });
+    if (!movie) return res.status(404).json({ error: 'Không tìm thấy phim hoặc phim đã bị xóa.' });
+
+    const startStr = String(gioBatDau).replace('T', ' ').slice(0, 16) + ':00';
+    const startDate = new Date(startStr.replace(' ', 'T'));
+    if (isNaN(startDate.getTime())) return res.status(400).json({ error: 'Định dạng thời gian không hợp lệ.' });
+    const endStr = addMinutesLocal(startDate, movie.thoi_luong);
+
+    const rooms = await query(`
+      SELECT p.*, c.ten AS ten_chi_nhanh,
+             (SELECT COUNT(*) FROM dbo.ghe g WHERE g.phong_id = p.id) AS tong_ghe
+      FROM dbo.phong_chieu p
+      JOIN dbo.chi_nhanh c ON c.id = p.chi_nhanh_id
+      ORDER BY p.chi_nhanh_id, p.id
+    `);
+
+    const isImaxMovie = /imax/i.test(movie.dinh_dang || '');
+    const is3dMovie = /3d/i.test(movie.dinh_dang || '');
+    const results = [];
+
+    for (const r of rooms) {
+      const buffer = await getRoomBufferMinutes(r.id, r.chi_nhanh_id);
+      if (r.trang_thai !== 'hoat_dong') {
+        results.push({ ...r, buffer_minutes: buffer, available: false, reason: 'Phòng đang bảo trì', score: -1 });
+        continue;
+      }
+      const { conflict } = await findRoomConflict({
+        phongId: r.id,
+        chiNhanhId: r.chi_nhanh_id,
+        startDate,
+        durationMin: movie.thoi_luong,
+        excludeShowtimeId: excludeShowtimeId ? Number(excludeShowtimeId) : null,
+      });
+      if (conflict) {
+        const bufNote = buffer > 0 ? `, gồm ${buffer}p nghỉ` : '';
+        results.push({
+          ...r,
+          buffer_minutes: buffer,
+          available: false,
+          reason: `Trùng "${conflict.ten_phim}" (${fmtHM(conflict.gio_bat_dau)} – ${fmtHM(conflict.gio_ket_thuc)}${bufNote})`,
+          conflict,
+          score: 0,
+        });
+      } else {
+        let score = r.tong_ghe || 0;
+        if (isImaxMovie && /imax/i.test(r.ten_phong)) score += 1000;
+        if (is3dMovie && /3d/i.test(r.ten_phong)) score += 500;
+        if (/vip/i.test(r.ten_phong)) score += 50;
+        results.push({ ...r, buffer_minutes: buffer, available: true, reason: 'Phòng trống', score });
+      }
+    }
+
+    results.sort((a, b) => Number(b.available) - Number(a.available) || b.score - a.score);
+    res.json({ startStr, endStr, duration: movie.thoi_luong, rooms: results });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 router.get('/showtimes', async (req, res) => {
   try {
-    const { branchId, date } = req.query;
+    const { branchId, date, movieId } = req.query;
     const params = {};
     let sql = `
-      SELECT TOP (150) s.*, p.ten AS ten_phim, p.thoi_luong, ph.ten_phong, ph.chi_nhanh_id, c.ten AS ten_chi_nhanh,
+      SELECT ${movieId || date ? '' : 'TOP (150)'} s.*, p.ten AS ten_phim, p.thoi_luong, p.dinh_dang, ph.ten_phong, ph.chi_nhanh_id, c.ten AS ten_chi_nhanh,
              (SELECT COUNT(*) FROM dbo.ve v WHERE v.suat_chieu_id = s.id AND v.trang_thai IN (N'dang_giu', N'hop_le', N'da_su_dung')) AS ghe_da_dat,
              (SELECT COUNT(*) FROM dbo.ghe g WHERE g.phong_id = s.phong_id) AS tong_ghe
       FROM dbo.suat_chieu s
@@ -248,51 +480,179 @@ router.get('/showtimes', async (req, res) => {
       JOIN dbo.chi_nhanh c ON c.id = ph.chi_nhanh_id
       WHERE 1=1
     `;
+    if (movieId) { sql += ` AND s.phim_id = @movieId`; params.movieId = Number(movieId); }
     if (branchId) { sql += ` AND ph.chi_nhanh_id = @branchId`; params.branchId = Number(branchId); }
-    if (date) { sql += ` AND CAST(s.gio_bat_dau AS DATE) = @date`; params.date = String(date); }
-    sql += ` ORDER BY s.gio_bat_dau DESC`;
+    if (date) {
+      const dayStart = `${String(date).slice(0, 10)} 00:00:00`;
+      const nextDt = new Date(`${String(date).slice(0, 10)}T00:00:00`);
+      nextDt.setDate(nextDt.getDate() + 1);
+      const dayEnd = `${nextDt.getFullYear()}-${String(nextDt.getMonth() + 1).padStart(2, '0')}-${String(nextDt.getDate()).padStart(2, '0')} 00:00:00`;
+      sql += ` AND s.gio_bat_dau < @dayEnd AND s.gio_ket_thuc > @dayStart`;
+      params.dayStart = dayStart;
+      params.dayEnd = dayEnd;
+    }
+    sql += ` ORDER BY s.gio_bat_dau ASC`;
     res.json(await query(sql, params));
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
 
-// BR-05: 15-min cleaning buffer conflict check
 router.post('/showtimes', async (req, res) => {
   try {
-    const { phim_id, phong_id, gio_bat_dau, gia_thuong, gia_vip } = req.body || {};
+    const { phim_id, phong_id, gio_bat_dau, gia_thuong, gia_vip, trang_thai = 'mo_ban' } = req.body || {};
     if (!phim_id || !phong_id || !gio_bat_dau) return res.status(400).json({ error: 'Vui lòng chọn phim, phòng và giờ bắt đầu.' });
-    const movie = await queryOne(`SELECT * FROM dbo.phim WHERE id = @id AND is_deleted = 0`, { id: Number(phim_id) });
-    if (!movie) return res.status(404).json({ error: 'Không tìm thấy phim.' });
 
     const startStr = String(gio_bat_dau).replace('T', ' ').slice(0, 16) + ':00';
     const startDate = new Date(startStr.replace(' ', 'T'));
     if (isNaN(startDate.getTime())) return res.status(400).json({ error: 'Định dạng thời gian không hợp lệ.' });
 
-    const endStr = addMinutesLocal(startDate, movie.thoi_luong);
-    const checkStart = addMinutesLocal(startDate, -15);
-    const checkEnd = addMinutesLocal(startDate, movie.thoi_luong + 15);
+    const created = await transaction(async (tx) => {
+      const movie = await queryOne(`SELECT * FROM dbo.phim WHERE id = @id AND is_deleted = 0`, { id: Number(phim_id) }, tx);
+      if (!movie) throw { status: 404, message: 'Không tìm thấy phim hoặc phim đã bị xóa mềm.' };
 
-    const conflict = await queryOne(
-      `SELECT TOP (1) s.*, p.ten AS ten_phim FROM dbo.suat_chieu s
-       JOIN dbo.phim p ON p.id = s.phim_id
-       WHERE s.phong_id = @phongId AND s.trang_thai = N'mo_ban'
-         AND s.gio_bat_dau < @checkEnd AND s.gio_ket_thuc > @checkStart`,
-      { phongId: Number(phong_id), checkEnd, checkStart }
-    );
-    if (conflict) {
-      return res.status(409).json({
-        error: `Trùng lịch chiếu (cần cách nhau ít nhất 15 phút dọn phòng). Đang có suất "${conflict.ten_phim}" (${String(conflict.gio_bat_dau).slice(11, 16)} - ${String(conflict.gio_ket_thuc).slice(11, 16)}).`,
-      });
+      const room = await queryOne(
+        `SELECT ph.*, c.ten AS ten_chi_nhanh FROM dbo.phong_chieu ph JOIN dbo.chi_nhanh c ON c.id = ph.chi_nhanh_id WHERE ph.id = @id`,
+        { id: Number(phong_id) },
+        tx
+      );
+      if (!room) throw { status: 404, message: 'Không tìm thấy phòng chiếu.' };
+      if (room.trang_thai !== 'hoat_dong') throw { status: 400, message: `Phòng ${room.ten_chi_nhanh} - ${room.ten_phong} đang bảo trì.` };
+
+      const endStr = addMinutesLocal(startDate, movie.thoi_luong);
+
+      if (trang_thai === 'mo_ban') {
+        const { conflict, buffer } = await findRoomConflict({
+          phongId: room.id,
+          chiNhanhId: room.chi_nhanh_id,
+          startDate,
+          durationMin: movie.thoi_luong,
+          tx,
+          lock: true,
+        });
+        if (conflict) {
+          const allRooms = await query(
+            `SELECT ph.id, ph.ten_phong, ph.chi_nhanh_id, c.ten AS ten_chi_nhanh
+             FROM dbo.phong_chieu ph JOIN dbo.chi_nhanh c ON c.id = ph.chi_nhanh_id
+             WHERE ph.trang_thai = N'hoat_dong' AND ph.id != @rid`,
+            { rid: room.id },
+            tx
+          );
+          const freeRoomNames = [];
+          for (const alt of allRooms) {
+            const altCheck = await findRoomConflict({
+              phongId: alt.id,
+              chiNhanhId: alt.chi_nhanh_id,
+              startDate,
+              durationMin: movie.thoi_luong,
+              tx,
+            });
+            if (!altCheck.conflict) freeRoomNames.push(`${alt.ten_chi_nhanh} - ${alt.ten_phong}`);
+          }
+          const suggestMsg = freeRoomNames.length
+            ? ` Phòng đang trống cùng khung giờ: ${freeRoomNames.slice(0, 3).join(', ')}.`
+            : ` Gợi ý: hãy chọn khung giờ sau ${fmtHM(conflict.gio_ket_thuc)}${buffer > 0 ? ` (+${buffer}p nghỉ)` : ''}.`;
+          throw {
+            status: 409,
+            message: `Trùng lịch tại ${room.ten_chi_nhanh} - ${room.ten_phong}: xung đột với "${conflict.ten_phim}" (${fmtHM(conflict.gio_bat_dau)} – ${fmtHM(conflict.gio_ket_thuc)}${buffer > 0 ? `, nghỉ ${buffer}p` : ''}).${suggestMsg}`,
+          };
+        }
+      }
+
+      const autoPrices = await getTicketPrices(startStr);
+      const id = await insertGetId(
+        `INSERT INTO dbo.suat_chieu (phim_id, phong_id, gio_bat_dau, gio_ket_thuc, gia_thuong, gia_vip, trang_thai)
+         OUTPUT INSERTED.id VALUES (@mid, @rid, @start, @end, @gt, @gv, @status)`,
+        { mid: movie.id, rid: room.id, start: startStr, end: endStr, gt: Number(gia_thuong || autoPrices.thuong), gv: Number(gia_vip || autoPrices.vip), status: trang_thai },
+        tx
+      );
+      return await queryOne(`SELECT * FROM dbo.suat_chieu WHERE id = @id`, { id }, tx);
+    });
+    res.status(201).json(created);
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.put('/showtimes/:id', async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const updated = await transaction(async (tx) => {
+      const old = await queryOne(`SELECT * FROM dbo.suat_chieu WHERE id = @id`, { id }, tx);
+      if (!old) throw { status: 404, message: 'Không tìm thấy suất chiếu.' };
+
+      const { phong_id, gio_bat_dau, gia_thuong, gia_vip, trang_thai } = req.body || {};
+      const movie = await queryOne(`SELECT * FROM dbo.phim WHERE id = @id AND is_deleted = 0`, { id: old.phim_id }, tx);
+      if (!movie) throw { status: 400, message: 'Phim của suất chiếu không còn hợp lệ.' };
+
+      const nextRoomId = Number(phong_id || old.phong_id);
+      const room = await queryOne(
+        `SELECT ph.*, c.ten AS ten_chi_nhanh FROM dbo.phong_chieu ph JOIN dbo.chi_nhanh c ON c.id = ph.chi_nhanh_id WHERE ph.id = @id`,
+        { id: nextRoomId },
+        tx
+      );
+      if (!room) throw { status: 404, message: 'Không tìm thấy phòng chiếu.' };
+      if (room.trang_thai !== 'hoat_dong') throw { status: 400, message: `Phòng ${room.ten_chi_nhanh} - ${room.ten_phong} đang bảo trì.` };
+
+      const nextStatus = trang_thai || old.trang_thai;
+      const rawStart = gio_bat_dau ? String(gio_bat_dau) : (old.gio_bat_dau instanceof Date ? old.gio_bat_dau.toISOString() : String(old.gio_bat_dau));
+      const startStr = rawStart.replace('T', ' ').slice(0, 16) + ':00';
+      const startDate = new Date(startStr.replace(' ', 'T'));
+      if (isNaN(startDate.getTime())) throw { status: 400, message: 'Định dạng thời gian không hợp lệ.' };
+
+      const endStr = addMinutesLocal(startDate, movie.thoi_luong);
+
+      if (nextStatus === 'mo_ban') {
+        const { conflict, buffer } = await findRoomConflict({
+          phongId: room.id,
+          chiNhanhId: room.chi_nhanh_id,
+          startDate,
+          durationMin: movie.thoi_luong,
+          excludeShowtimeId: id,
+          tx,
+          lock: true,
+        });
+        if (conflict) {
+          throw {
+            status: 409,
+            message: `Trùng lịch tại ${room.ten_chi_nhanh} - ${room.ten_phong}: xung đột với "${conflict.ten_phim}" (${fmtHM(conflict.gio_bat_dau)} – ${fmtHM(conflict.gio_ket_thuc)}${buffer > 0 ? `, nghỉ ${buffer}p` : ''}). Gợi ý: chọn khung giờ khác hoặc phòng trống khác.`,
+          };
+        }
+      }
+
+      await exec(
+        `UPDATE dbo.suat_chieu
+         SET phong_id = @rid, gio_bat_dau = @start, gio_ket_thuc = @end,
+             gia_thuong = @gt, gia_vip = @gv, trang_thai = @status
+         WHERE id = @id`,
+        {
+          id,
+          rid: nextRoomId,
+          start: startStr,
+          end: endStr,
+          gt: Number(gia_thuong ?? old.gia_thuong),
+          gv: Number(gia_vip ?? old.gia_vip),
+          status: nextStatus,
+        },
+        tx
+      );
+      return await queryOne(`SELECT * FROM dbo.suat_chieu WHERE id = @id`, { id }, tx);
+    });
+    res.json(updated);
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.delete('/showtimes/:id', async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const hasOrders = await queryOne(`SELECT COUNT(*) AS cnt FROM dbo.don_hang WHERE suat_chieu_id = @id`, { id });
+    if (hasOrders && hasOrders.cnt > 0) {
+      return res.status(400).json({ error: 'Suất chiếu đã có đơn hàng/vé đặt, không thể xóa. Hãy đổi trạng thái sang Đã hủy.' });
     }
-
-    const autoPrices = await getTicketPrices(startStr);
-    const id = await insertGetId(
-      `INSERT INTO dbo.suat_chieu (phim_id, phong_id, gio_bat_dau, gio_ket_thuc, gia_thuong, gia_vip, trang_thai)
-       OUTPUT INSERTED.id VALUES (@mid, @rid, @start, @end, @gt, @gv, N'mo_ban')`,
-      { mid: movie.id, rid: Number(phong_id), start: startStr, end: endStr, gt: Number(gia_thuong || autoPrices.thuong), gv: Number(gia_vip || autoPrices.vip) }
-    );
-    res.status(201).json(await queryOne(`SELECT * FROM dbo.suat_chieu WHERE id = @id`, { id }));
+    await exec(`DELETE FROM dbo.suat_chieu WHERE id = @id`, { id });
+    res.json({ message: 'Đã xóa suất chiếu thành công.' });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -648,18 +1008,19 @@ router.get('/orders/export/xlsx', async (req, res) => {
 // ===== FR-26 & FR-45: REVENUE REPORTS =====
 router.get('/reports/revenue', async (req, res) => {
   try {
-    const branchId = req.query.branchId ? Number(req.query.branchId) : null;
-    const params = branchId ? { branchId } : {};
-    const whereBranch = branchId ? ` AND d.chi_nhanh_id = @branchId` : '';
+    const { branchId, fromDate, toDate } = req.query;
+    const { where, params } = buildRevenueWhere({ branchId, fromDate, toDate }, 'd');
 
     const byDate = await query(
       `SELECT CONVERT(VARCHAR(10), d.created_at, 23) AS ngay,
-              SUM(d.tong_tien) AS doanh_thu,
-              SUM(d.tien_ve) AS doanh_thu_ve,
-              SUM(d.tien_combo) AS doanh_thu_combo,
+              COALESCE(SUM(d.tien_ve + d.tien_combo), 0) AS doanh_thu,
+              COALESCE(SUM(d.tien_ve), 0) AS doanh_thu_ve,
+              COALESCE(SUM(d.tien_combo), 0) AS doanh_thu_combo,
+              COALESCE(SUM(d.giam_gia), 0) AS giam_gia,
+              COALESCE(SUM(d.tong_tien), 0) AS thuc_thu,
               COUNT(*) AS so_don
        FROM dbo.don_hang d
-       WHERE d.trang_thai IN (N'da_thanh_toan', N'da_su_dung') ${whereBranch}
+       WHERE ${where}
        GROUP BY CONVERT(VARCHAR(10), d.created_at, 23)
        ORDER BY ngay ASC`,
       params
@@ -667,35 +1028,41 @@ router.get('/reports/revenue', async (req, res) => {
 
     const byMovie = await query(
       `SELECT p.ten AS ten_phim,
-              SUM(d.tong_tien) AS doanh_thu,
+              COALESCE(SUM(d.tien_ve + d.tien_combo), 0) AS doanh_thu,
+              COALESCE(SUM(d.tien_ve), 0) AS doanh_thu_ve,
+              COALESCE(SUM(d.tien_combo), 0) AS doanh_thu_combo,
               COUNT(DISTINCT d.id) AS so_don,
               (SELECT COUNT(*) FROM dbo.ve v
                JOIN dbo.don_hang dx ON dx.id = v.don_hang_id
                JOIN dbo.suat_chieu sx ON sx.id = dx.suat_chieu_id
-               WHERE sx.phim_id = p.id AND v.trang_thai IN (N'hop_le', N'da_su_dung') ${branchId ? `AND dx.chi_nhanh_id = @branchId` : ''}) AS so_ve
+               WHERE sx.phim_id = p.id AND v.trang_thai IN (N'hop_le', N'da_su_dung')
+                 AND ${where.replace(/\bd\./g, 'dx.')}) AS so_ve
        FROM dbo.don_hang d
        JOIN dbo.suat_chieu s ON s.id = d.suat_chieu_id
        JOIN dbo.phim p ON p.id = s.phim_id
-       WHERE d.trang_thai IN (N'da_thanh_toan', N'da_su_dung') ${whereBranch}
+       WHERE ${where}
        GROUP BY p.id, p.ten
        ORDER BY doanh_thu DESC`,
       params
     );
 
-    const byBranch = await query(`
-      SELECT c.ten AS ten_chi_nhanh,
-             COALESCE(SUM(CASE WHEN d.trang_thai IN (N'da_thanh_toan', N'da_su_dung') THEN d.tong_tien ELSE 0 END), 0) AS doanh_thu,
-             SUM(CASE WHEN d.trang_thai IN (N'da_thanh_toan', N'da_su_dung') THEN 1 ELSE 0 END) AS so_don
-      FROM dbo.chi_nhanh c
-      LEFT JOIN dbo.don_hang d ON d.chi_nhanh_id = c.id
-      GROUP BY c.id, c.ten
-      ORDER BY doanh_thu DESC
-    `);
+    const branchFilterSql = branchId ? `WHERE c.id = @branchId` : '';
+    const byBranch = await query(
+      `SELECT c.ten AS ten_chi_nhanh,
+              COALESCE(SUM(CASE WHEN ${where} THEN (d.tien_ve + d.tien_combo) ELSE 0 END), 0) AS doanh_thu,
+              SUM(CASE WHEN ${where} THEN 1 ELSE 0 END) AS so_don
+       FROM dbo.chi_nhanh c
+       LEFT JOIN dbo.don_hang d ON d.chi_nhanh_id = c.id
+       ${branchFilterSql}
+       GROUP BY c.id, c.ten
+       ORDER BY doanh_thu DESC`,
+      params
+    );
 
     const byChannel = await query(
-      `SELECT d.kenh_ban, SUM(d.tong_tien) AS doanh_thu, COUNT(*) AS so_don
+      `SELECT d.kenh_ban, COALESCE(SUM(d.tien_ve + d.tien_combo), 0) AS doanh_thu, COUNT(*) AS so_don
        FROM dbo.don_hang d
-       WHERE d.trang_thai IN (N'da_thanh_toan', N'da_su_dung') ${whereBranch}
+       WHERE ${where}
        GROUP BY d.kenh_ban`,
       params
     );
@@ -708,25 +1075,27 @@ router.get('/reports/revenue', async (req, res) => {
 
 router.get('/reports/revenue/export/xlsx', async (req, res) => {
   try {
-    const branchId = req.query.branchId ? Number(req.query.branchId) : null;
-    const params = branchId ? { branchId } : {};
-    const whereBranch = branchId ? ` AND d.chi_nhanh_id = @branchId` : '';
+    const { branchId, fromDate, toDate } = req.query;
+    const { where, params } = buildRevenueWhere({ branchId, fromDate, toDate }, 'd');
 
     const byMovie = await query(
       `SELECT p.ten AS ten_phim, COUNT(*) AS so_don, SUM(d.tien_ve) AS tien_ve,
-              SUM(d.tien_combo) AS tien_combo, SUM(d.giam_gia) AS giam_gia, SUM(d.tong_tien) AS doanh_thu
+              SUM(d.tien_combo) AS tien_combo, SUM(d.tien_ve + d.tien_combo) AS doanh_thu,
+              SUM(d.giam_gia) AS giam_gia, SUM(d.tong_tien) AS thuc_thu
        FROM dbo.don_hang d
        JOIN dbo.suat_chieu s ON s.id = d.suat_chieu_id
        JOIN dbo.phim p ON p.id = s.phim_id
-       WHERE d.trang_thai IN (N'da_thanh_toan', N'da_su_dung') ${whereBranch}
+       WHERE ${where}
        GROUP BY p.id, p.ten ORDER BY doanh_thu DESC`,
       params
     );
 
     const byDate = await query(
-      `SELECT CONVERT(VARCHAR(10), d.created_at, 23) AS ngay, COUNT(*) AS so_don, SUM(d.tong_tien) AS doanh_thu
+      `SELECT CONVERT(VARCHAR(10), d.created_at, 23) AS ngay, COUNT(*) AS so_don,
+              SUM(d.tien_ve) AS tien_ve, SUM(d.tien_combo) AS tien_combo,
+              SUM(d.tien_ve + d.tien_combo) AS doanh_thu
        FROM dbo.don_hang d
-       WHERE d.trang_thai IN (N'da_thanh_toan', N'da_su_dung') ${whereBranch}
+       WHERE ${where}
        GROUP BY CONVERT(VARCHAR(10), d.created_at, 23) ORDER BY ngay ASC`,
       params
     );
@@ -738,8 +1107,9 @@ router.get('/reports/revenue/export/xlsx', async (req, res) => {
       { header: 'Số đơn', key: 'so_don', width: 12 },
       { header: 'Tiền vé', key: 'tien_ve', width: 16 },
       { header: 'Tiền combo', key: 'tien_combo', width: 16 },
-      { header: 'Giảm giá', key: 'giam_gia', width: 14 },
       { header: 'Tổng doanh thu', key: 'doanh_thu', width: 18 },
+      { header: 'Giảm giá', key: 'giam_gia', width: 14 },
+      { header: 'Thực thu', key: 'thuc_thu', width: 16 },
     ];
     ws1.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
     ws1.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF03599D' } };
@@ -749,7 +1119,9 @@ router.get('/reports/revenue/export/xlsx', async (req, res) => {
     ws2.columns = [
       { header: 'Ngày', key: 'ngay', width: 16 },
       { header: 'Số đơn', key: 'so_don', width: 12 },
-      { header: 'Doanh thu', key: 'doanh_thu', width: 18 },
+      { header: 'Tiền vé', key: 'tien_ve', width: 16 },
+      { header: 'Tiền combo', key: 'tien_combo', width: 16 },
+      { header: 'Tổng doanh thu', key: 'doanh_thu', width: 18 },
     ];
     ws2.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
     ws2.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF03599D' } };

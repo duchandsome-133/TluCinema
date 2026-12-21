@@ -42,7 +42,7 @@ export default function ShowtimesPage() {
   }, [rows]);
 
   return (
-    <div className="max-w-[1200px] mx-auto px-4 py-10">
+    <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-[#03599d] pb-4 mb-6">
         <h1 className="font-oswald uppercase text-3xl font-bold text-[#03599d]">
           Lịch chiếu theo rạp

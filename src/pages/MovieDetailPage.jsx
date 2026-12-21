@@ -60,11 +60,11 @@ export default function MovieDetailPage() {
   };
 
   if (!movie) {
-    return <div className="max-w-[1200px] mx-auto px-4 py-16 text-center text-slate-500">Đang tải thông tin phim...</div>;
+    return <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center text-slate-500">Đang tải thông tin phim...</div>;
   }
 
   return (
-    <div className="max-w-[1200px] mx-auto px-4 py-8">
+    <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="text-sm text-slate-500 mb-6">
         <Link to="/" className="hover:text-[#03599d]">Trang chủ</Link> /{' '}
         <span className="text-[#03599d] font-semibold">{movie.ten}</span>
@@ -221,7 +221,7 @@ export default function MovieDetailPage() {
               ? 'Đăng nhập và có vé "Đã sử dụng" của phim này để gửi đánh giá.'
               : canReviewInfo.existing_review
               ? 'Bạn đã gửi đánh giá cho bộ phim này (mỗi khách tối đa 1 lần/phim).'
-              : 'Chỉ khách hàng đã có vé "Đã sử dụng" của phim này mới được đánh giá (BR-10).'}
+              : 'Chỉ khách hàng đã có vé "Đã sử dụng" của phim này mới được đánh giá.'}
           </p>
         )}
 

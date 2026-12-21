@@ -63,7 +63,7 @@ export default function MyTicketsPage() {
   const filtered = filter === 'all' ? orders : orders.filter((o) => o.trang_thai === filter);
 
   return (
-    <div className="max-w-[1100px] mx-auto px-4 py-10">
+    <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-[#03599d] pb-3 mb-6">
         <h1 className="font-oswald uppercase text-3xl font-bold text-[#03599d] flex items-center gap-2">
           <Ticket className="w-7 h-7" /> Vé của tôi
@@ -180,7 +180,7 @@ export default function MyTicketsPage() {
               </div>
             </div>
             <p className="text-xs text-slate-500">
-              Sau khi hủy, ghế sẽ được nhả ngay, mã QR bị vô hiệu hóa và quản trị viên sẽ xử lý hoàn tiền thủ công (FR-33, FR-34).
+              Sau khi hủy, ghế sẽ được nhả ngay, mã QR bị vô hiệu hóa và quản trị viên sẽ xử lý hoàn tiền thủ công.
             </p>
             <input
               value={cancelReason}

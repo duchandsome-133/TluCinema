@@ -8,13 +8,13 @@ export default function Footer() {
 
   return (
     <footer className="bg-[#f4f6f9] border-t-4 border-[#03599d] text-slate-600 mt-16 no-print">
-      <div className="max-w-[1200px] mx-auto px-4 py-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
         <div>
-          <div className="flex items-center gap-2 mb-4">
-            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-[#03599d] to-[#3db1f3] flex items-center justify-center shadow">
-              <Film className="w-5 h-5 text-white" />
+          <div className="flex items-center gap-2.5 mb-4">
+            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#03599d] to-[#3db1f3] flex items-center justify-center shadow">
+              <Film className="w-6 h-6 text-white" />
             </div>
-            <div className="font-oswald font-bold text-2xl text-[#03599d]">
+            <div className="font-oswald font-bold text-[26px] text-[#03599d]">
               TLU<span className="text-[#f97316]">CINEMA</span>
             </div>
           </div>
@@ -70,13 +70,15 @@ export default function Footer() {
           <div className="bg-white border border-slate-200 rounded-lg p-3 text-xs space-y-1">
             <p className="font-bold text-[#03599d] uppercase font-oswald">Tài khoản trải nghiệm nhanh</p>
             <p>Khách: <code>khachhang@gmail.com</code> / <code>123456</code></p>
-            <p>Nhân viên: <code>staff1@tlucinema.vn</code> / <code>staff123</code></p>
+            <p>NV Tây Sơn: <code>nv.tayson@tlucinema.vn</code> / <code>staff123</code></p>
+            <p>NV Cầu Giấy: <code>nv.caugiay@tlucinema.vn</code> / <code>staff123</code></p>
+            <p>NV Mỹ Đình: <code>nv.mydinh@tlucinema.vn</code> / <code>staff123</code></p>
             <p>Admin: <code>admin@tlucinema.vn</code> / <code>admin123</code></p>
           </div>
         </div>
       </div>
       <div className="bg-[#0b1320] text-slate-400 text-xs py-4 text-center px-4">
-        © 2026 TLU Cinema — Hệ thống bán vé xem phim trực tuyến (Chuẩn đặc tả SRS v1.0 IEEE 830).
+        © 2026 TLU Cinema — Hệ thống bán vé xem phim trực tuyến.
       </div>
     </footer>
   );

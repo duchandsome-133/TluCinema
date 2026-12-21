@@ -13,8 +13,8 @@ const ADMIN_TABS = [
   { key: 'dashboard', label: 'Doanh thu', icon: LayoutDashboard },
   { key: 'operations', label: 'Đơn hàng & Hoàn tiền', icon: ShoppingCart },
   { key: 'movies', label: 'Phim', icon: Film },
+  { key: 'showtimes', label: 'Lịch chiếu & Suất chiếu', icon: CalendarClock },
   { key: 'rooms', label: 'Phòng & Ghế', icon: Armchair },
-  { key: 'showtimes', label: 'Suất chiếu', icon: CalendarClock },
   { key: 'pricing', label: 'Giá vé & Cấu hình', icon: DollarSign },
   { key: 'users', label: 'Chi nhánh & Nhân sự', icon: Users },
   { key: 'marketing', label: 'Combo, KM & Tin', icon: Megaphone },
@@ -47,7 +47,7 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="max-w-[1280px] mx-auto px-4 py-8">
+    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="mb-6 border-b-2 border-[#03599d] pb-3 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-oswald uppercase text-3xl font-bold text-[#03599d]">Quản trị hệ thống TLU Cinema</h1>
@@ -76,7 +76,7 @@ export default function AdminPage() {
 
       {activeTab === 'dashboard' && <AdminDashboardTab branches={branches} />}
       {activeTab === 'operations' && <AdminOperationsTab branches={branches} />}
-      {['movies', 'rooms', 'showtimes', 'pricing', 'users', 'marketing'].includes(activeTab) && (
+      {['movies', 'showtimes', 'rooms', 'pricing', 'users', 'marketing'].includes(activeTab) && (
         <AdminCatalogTab section={activeTab} branches={branches} reloadBranches={refreshBranches} />
       )}
     </div>

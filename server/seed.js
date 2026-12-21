@@ -106,8 +106,9 @@ async function seed({ force = false } = {}) {
       );
 
     await insUser('Nguyễn Quản Trị', 'admin@tlucinema.vn', '0901000001', pwAdmin, 'quan_tri', null);
-    const staff1Id = await insUser('Trần Nhân Viên (Tây Sơn)', 'staff1@tlucinema.vn', '0901000002', pwStaff, 'nhan_vien', b1);
-    const staff2Id = await insUser('Lê Thu Ngân (Cầu Giấy)', 'staff2@tlucinema.vn', '0901000003', pwStaff, 'nhan_vien', b2);
+    const staff1Id = await insUser('Nhân viên TLU Tây Sơn', 'nv.tayson@tlucinema.vn', '0901000002', pwStaff, 'nhan_vien', b1);
+    const staff2Id = await insUser('Nhân viên TLU Cầu Giấy', 'nv.caugiay@tlucinema.vn', '0901000003', pwStaff, 'nhan_vien', b2);
+    await insUser('Nhân viên TLU Mỹ Đình', 'nv.mydinh@tlucinema.vn', '0901000004', pwStaff, 'nhan_vien', b3);
     const cust1Id = await insUser('Phạm Minh Anh', 'khachhang@gmail.com', '0987654321', pwUser, 'khach_hang', null);
     const cust2Id = await insUser('Hoàng Quốc Bảo', 'baohq@gmail.com', '0912345678', pwUser, 'khach_hang', null);
     const cust3Id = await insUser('Vũ Thảo Vy', 'vyvu@gmail.com', '0933445566', pwUser, 'khach_hang', null);
@@ -159,125 +160,243 @@ async function seed({ force = false } = {}) {
       );
 
     const m1 = await insMovie({
-      ten: 'Chiến Binh Sài Gòn 2099',
-      mo_ta: 'Trong một Sài Gòn rực rỡ ánh đèn neon năm 2099, cựu phi công áo giáp Minh Khôi buộc phải quay lại chiến trường để bảo vệ nguồn năng lượng cuối cùng của thành phố trước thế lực bí ẩn.',
-      dao_dien: 'Trần Quang Vũ',
-      dien_vien: 'Kiều Minh Tuấn, Kaity Nguyễn, Quốc Trường',
-      thoi_luong: 128,
-      the_loai: 'Hành động, Khoa học viễn tưởng',
-      do_tuoi: 'T16',
+      ten: 'Avengers: Ngày Tận Thế',
+      mo_ta: 'Biệt đội Avengers đối mặt với hiểm họa đa vũ trụ lớn nhất lịch sử khi những thực tại song song va chạm và đe dọa sự tồn vong của nhân loại.',
+      dao_dien: 'Anthony Russo, Joe Russo',
+      dien_vien: 'Robert Downey Jr., Chris Evans, Scarlett Johansson',
+      thoi_luong: 150,
+      the_loai: 'Khoa học, viễn tưởng',
+      do_tuoi: 'T13',
       ngay_khoi_chieu: dateOnly(-10),
       dinh_dang: '2D Phụ đề',
-      poster: '/assets/poster-action.jpg',
-      trailer: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+      poster: '/assets/posters/beta-01-f03675e0.jpg',
+      trailer: 'https://www.youtube.com/embed/zBXCZmY8bNE',
       nhan_hot: 1,
       trang_thai: 'dang_chieu',
     });
     const m2 = await insMovie({
-      ten: 'Hẹn Em Mùa Thu Hà Nội',
-      mo_ta: 'Hai người trẻ xa lạ vô tình trú mưa dưới tán cây hoàng lan trên con phố cổ. Một chiếc ô vàng, bảy ngày rong ruổi mùa thu và những lá thư tay chưa kịp gửi đã thay đổi cuộc đời cả hai.',
-      dao_dien: 'Nguyễn Thảo Ly',
-      dien_vien: 'Lãnh Thanh, Jun Vũ, NSƯT Chiều Xuân',
-      thoi_luong: 108,
-      the_loai: 'Tình cảm, Tâm lý',
-      do_tuoi: 'T13',
-      ngay_khoi_chieu: dateOnly(-5),
+      ten: 'Dune: Hành Tinh Cát - Phần Ba',
+      mo_ta: 'Paul Atreides bước vào chương cuối của hành trình định mệnh trên hành tinh sa mạc Arrakis khi cuộc thánh chiến lan rộng khắp thiên hà.',
+      dao_dien: 'Denis Villeneuve',
+      dien_vien: 'Timothée Chalamet, Zendaya, Rebecca Ferguson',
+      thoi_luong: 150,
+      the_loai: 'Khoa học, viễn tưởng',
+      do_tuoi: 'T16',
+      ngay_khoi_chieu: dateOnly(-8),
       dinh_dang: '2D Phụ đề',
-      poster: '/assets/poster-romance.jpg',
-      trailer: 'https://www.youtube.com/embed/aqz-KE-bpKQ',
+      poster: '/assets/posters/beta-02-7db0bbfd.jpg',
+      trailer: 'https://www.youtube.com/embed/NdvqHc56lE0',
       nhan_hot: 1,
       trang_thai: 'dang_chieu',
     });
     const m3 = await insMovie({
-      ten: 'Biệt Thự Đồi Thông',
-      mo_ta: 'Một nhóm sinh viên kiến trúc nhận lời khảo sát căn biệt thự cổ bị bỏ hoang trên đồi thông mờ sương. Khi màn đêm buông xuống, những chiếc đèn lồng đỏ tự bật sáng và bí mật năm 1954 dần lộ diện.',
-      dao_dien: 'Lê Hoàng Nam',
-      dien_vien: 'Hồng Ánh, Quang Sự, Rima Thanh Vy',
-      thoi_luong: 112,
-      the_loai: 'Kinh dị, Bí ẩn',
+      ten: 'Con Mắt Thứ Ba',
+      mo_ta: 'Một cô gái trẻ phát hiện mình sở hữu khả năng nhìn thấy những linh hồn ẩn khuất sau một tai nạn kỳ bí, kéo theo hàng loạt sự kiện kinh hoàng.',
+      dao_dien: 'Đang cập nhật',
+      dien_vien: 'Đang cập nhật',
+      thoi_luong: 125,
+      the_loai: 'Kinh dị',
       do_tuoi: 'T18',
-      ngay_khoi_chieu: dateOnly(-3),
+      ngay_khoi_chieu: dateOnly(-6),
       dinh_dang: '2D Phụ đề',
-      poster: '/assets/poster-horror.jpg',
-      trailer: 'https://www.youtube.com/embed/ScMzIvxBSi4',
+      poster: '/assets/posters/beta-03-899fd23d.jpg',
+      trailer: 'https://www.youtube.com/embed/l4nNFf9kkAE',
       nhan_hot: 1,
       trang_thai: 'dang_chieu',
     });
     const m4 = await insMovie({
-      ten: 'Chú Mèo Rồng Và Đảo Mây',
-      mo_ta: 'Cậu bé Tí cùng người bạn đồng hành kỳ diệu là chú mèo rồng Vàng bước vào hành trình bay qua những thung lũng mây ngũ sắc để tìm lại viên ngọc nắng cho ngôi làng nhỏ.',
-      dao_dien: 'Đặng Minh Đức',
-      dien_vien: 'Lồng tiếng: Gia Khiêm, Bảo Ngọc, Trấn Thành',
-      thoi_luong: 96,
-      the_loai: 'Hoạt hình, Phiêu lưu, Gia đình',
+      ten: 'Pororo: Giải Cứu Lâu Đài Bánh Kẹo',
+      mo_ta: 'Chú chim cánh cụt Pororo và những người bạn bước vào cuộc phiêu lưu ngọt ngào đầy màu sắc để giải cứu lâu đài bánh kẹo khỏi thế lực hắc ám.',
+      dao_dien: 'Đang cập nhật',
+      dien_vien: 'Lồng tiếng Việt',
+      thoi_luong: 67,
+      the_loai: 'Hoạt hình, Phiêu lưu',
       do_tuoi: 'P',
       ngay_khoi_chieu: dateOnly(-7),
       dinh_dang: '2D Lồng tiếng',
-      poster: '/assets/poster-animation.jpg',
-      trailer: 'https://www.youtube.com/embed/aqz-KE-bpKQ',
+      poster: '/assets/posters/beta-04-981d3f4d.png',
+      trailer: 'https://www.youtube.com/embed/q_BVzkiv7Wg',
       nhan_hot: 0,
       trang_thai: 'dang_chieu',
     });
     const m5 = await insMovie({
-      ten: 'Chuyến Xe Thanh Xuân',
-      mo_ta: 'Bốn cậu bạn thân khoa Công nghệ Thông tin lên đường xuyên Việt trên chiếc xe van vàng cà tàng ngay sau kỳ thi tốt nghiệp. Hàng loạt tình huống dở khóc dở cười bên bờ biển xanh rực nắng.',
-      dao_dien: 'Phạm Gia Huy',
-      dien_vien: 'Song Luân, Duy Khánh, Uyển Ân, Otis',
-      thoi_luong: 104,
-      the_loai: 'Hài, Phiêu lưu',
-      do_tuoi: 'T13',
-      ngay_khoi_chieu: dateOnly(-1),
+      ten: 'Trại Giam Hạnh Phúc',
+      mo_ta: 'Câu chuyện hài hước nhưng đầy cảm động về những con người đặc biệt tìm thấy niềm vui, tình bạn và hy vọng mới phía sau song sắt.',
+      dao_dien: 'Đang cập nhật',
+      dien_vien: 'Đang cập nhật',
+      thoi_luong: 127,
+      the_loai: 'Hài hước, Tình cảm',
+      do_tuoi: 'T16',
+      ngay_khoi_chieu: dateOnly(-5),
       dinh_dang: '2D Phụ đề',
-      poster: '/assets/poster-comedy.svg',
-      trailer: 'https://www.youtube.com/embed/ScMzIvxBSi4',
+      poster: '/assets/posters/beta-05-478de890.jpg',
+      trailer: 'https://www.youtube.com/embed/7Wmrhp3e3O0',
       nhan_hot: 0,
       trang_thai: 'dang_chieu',
     });
     const m6 = await insMovie({
-      ten: 'Hồ Sơ Đêm Mưa',
-      mo_ta: 'Một thám tử kỳ cựu lần theo sợi chỉ đỏ nối liền ba vụ mất tích bí ẩn giữa lòng đô thị mưa tầm tã. Sự thật phía sau chiếc kính lúp cũ kỹ sẽ khiến bạn không thể rời mắt cho tới phút cuối.',
-      dao_dien: 'Vũ Đức Thịnh',
-      dien_vien: 'Thái Hòa, Liên Bỉnh Phát, Minh Hằng',
-      thoi_luong: 118,
-      the_loai: 'Hình sự, Bí ẩn',
+      ten: 'Mẹ Mìn: Giao Kèo Với Quỷ',
+      mo_ta: 'Một bản giao kèo tăm tối trong quá khứ quay trở lại ám ảnh gia đình nhỏ, buộc họ phải đối mặt với nỗi kinh hoàng không lối thoát.',
+      dao_dien: 'Đang cập nhật',
+      dien_vien: 'Đang cập nhật',
+      thoi_luong: 113,
+      the_loai: 'Hồi hộp, Ly kì',
+      do_tuoi: 'T18',
+      ngay_khoi_chieu: dateOnly(-4),
+      dinh_dang: '2D Phụ đề',
+      poster: '/assets/posters/beta-06-58e461a9.jpg',
+      trailer: 'https://www.youtube.com/embed/mTylSVV6zSo',
+      nhan_hot: 1,
+      trang_thai: 'dang_chieu',
+    });
+    const m7 = await insMovie({
+      ten: 'Phi Vụ Bông Tuyết Vàng',
+      mo_ta: 'Cuộc phiêu lưu hành động gay cấn pha lẫn yếu tố gia đình ấm áp xoay quanh phi vụ giải cứu bông tuyết vàng trước đêm Giáng Sinh.',
+      dao_dien: 'Đang cập nhật',
+      dien_vien: 'Đang cập nhật',
+      thoi_luong: 85,
+      the_loai: 'Hành động, Gia đình',
       do_tuoi: 'T16',
+      ngay_khoi_chieu: dateOnly(-3),
+      dinh_dang: '2D Phụ đề',
+      poster: '/assets/posters/beta-07-3248f2e9.jpg',
+      trailer: 'https://www.youtube.com/embed/yxEM5AoAyg8',
+      nhan_hot: 0,
+      trang_thai: 'dang_chieu',
+    });
+    const m8 = await insMovie({
+      ten: 'Khởi Nguyên Giáng Sinh',
+      mo_ta: 'Không khí lễ hội bình yên bỗng chốc biến thành cuộc rượt đuổi nghẹt thở khi bí mật đen tối từ quá khứ được khơi lại.',
+      dao_dien: 'Đang cập nhật',
+      dien_vien: 'Đang cập nhật',
+      thoi_luong: 115,
+      the_loai: 'Giật gân',
+      do_tuoi: 'T16',
+      ngay_khoi_chieu: dateOnly(-2),
+      dinh_dang: '2D Phụ đề',
+      poster: '/assets/posters/beta-08-b65d8339.jpg',
+      trailer: 'https://www.youtube.com/embed/Z9I_VvYYYTk',
+      nhan_hot: 0,
+      trang_thai: 'dang_chieu',
+    });
+    const m9 = await insMovie({
+      ten: 'Bắt Cá Ba Tay',
+      mo_ta: 'Những tình huống dở khóc dở cười khi chàng trai đào hoa cố gắng xoay sở giữa ba mối tình cùng lúc.',
+      dao_dien: 'Đang cập nhật',
+      dien_vien: 'Đang cập nhật',
+      thoi_luong: 119,
+      the_loai: 'Tình cảm, Hài hước',
+      do_tuoi: 'T16',
+      ngay_khoi_chieu: dateOnly(-2),
+      dinh_dang: '2D Phụ đề',
+      poster: '/assets/posters/beta-09-f53dd0f8.jpg',
+      trailer: 'https://www.youtube.com/embed/iA5zYU9P160',
+      nhan_hot: 0,
+      trang_thai: 'dang_chieu',
+    });
+    const m10 = await insMovie({
+      ten: 'Look Back: Liệu Ta Có Dám Nhìn Lại',
+      mo_ta: 'Câu chuyện sâu lắng về tình bạn, đam mê vẽ truyện tranh và những ký ức không thể phai mờ của tuổi trẻ.',
+      dao_dien: 'Đang cập nhật',
+      dien_vien: 'Đang cập nhật',
+      thoi_luong: 100,
+      the_loai: 'Tình cảm',
+      do_tuoi: 'T13',
+      ngay_khoi_chieu: dateOnly(-1),
+      dinh_dang: '2D Phụ đề',
+      poster: '/assets/posters/beta-10-d2f2a29b.jpg',
+      trailer: 'https://www.youtube.com/embed/oOjcjs8x_EQ',
+      nhan_hot: 1,
+      trang_thai: 'dang_chieu',
+    });
+
+    // Suất chiếu đặc biệt (3 phim)
+    const sp1 = await insMovie({
+      ten: 'Huyết Thống',
+      mo_ta: 'Suất chiếu đặc biệt tác phẩm kinh dị rùng rợn xoay quanh lời nguyền gia tộc kéo dài qua nhiều thế hệ.',
+      dao_dien: 'Đang cập nhật',
+      dien_vien: 'Đang cập nhật',
+      thoi_luong: 106,
+      the_loai: 'Kinh dị',
+      do_tuoi: 'T18',
       ngay_khoi_chieu: dateOnly(1),
       dinh_dang: '2D Phụ đề',
-      poster: '/assets/poster-detective.svg',
-      trailer: 'https://www.youtube.com/embed/ScMzIvxBSi4',
+      poster: '/assets/posters/beta-11-cc729efe.jpg',
+      trailer: 'https://www.youtube.com/embed/T9_qgPR3h10',
       nhan_hot: 1,
       trang_thai: 'dac_biet',
     });
-    await insMovie({
-      ten: 'Sài Gòn 2099: Hồi Kết (Bản Đặc Biệt)',
-      mo_ta: 'Suất chiếu sớm đặc biệt kèm giao lưu cùng đoàn làm phim và phần hậu truyện chưa từng công bố.',
-      dao_dien: 'Trần Quang Vũ',
-      dien_vien: 'Kiều Minh Tuấn, Kaity Nguyễn',
-      thoi_luong: 138,
-      the_loai: 'Hành động, Khoa học viễn tưởng',
-      do_tuoi: 'T16',
-      ngay_khoi_chieu: dateOnly(7),
-      dinh_dang: '2D IMAX',
-      poster: '/assets/poster-action.jpg',
-      trailer: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
-      nhan_hot: 1,
-      trang_thai: 'sap_chieu',
-    });
-    await insMovie({
-      ten: 'Điệp Khúc Mùa Thu (Rạp Hát)',
-      mo_ta: 'Bản dựng mở rộng đầy cảm xúc của câu chuyện tình phố cổ Hà Nội.',
-      dao_dien: 'Nguyễn Thảo Ly',
-      dien_vien: 'Lãnh Thanh, Jun Vũ',
-      thoi_luong: 115,
-      the_loai: 'Tình cảm, Âm nhạc',
+    const sp2 = await insMovie({
+      ten: 'David: Cậu Bé Chăn Cừu',
+      mo_ta: 'Suất chiếu đặc biệt bộ phim hoạt hình phiêu lưu đầy cảm hứng về lòng dũng cảm và niềm tin của cậu bé chăn cừu trẻ tuổi.',
+      dao_dien: 'Đang cập nhật',
+      dien_vien: 'Đang cập nhật',
+      thoi_luong: 109,
+      the_loai: 'Hoạt hình, Phiêu lưu',
       do_tuoi: 'P',
-      ngay_khoi_chieu: dateOnly(14),
-      dinh_dang: '2D Phụ đề',
-      poster: '/assets/poster-romance.jpg',
-      trailer: 'https://www.youtube.com/embed/aqz-KE-bpKQ',
-      nhan_hot: 0,
-      trang_thai: 'sap_chieu',
+      ngay_khoi_chieu: dateOnly(1),
+      dinh_dang: '2D Lồng tiếng',
+      poster: '/assets/posters/beta-12-4036483e.jpg',
+      trailer: 'https://www.youtube.com/embed/GJhVQbjxr0g',
+      nhan_hot: 1,
+      trang_thai: 'dac_biet',
     });
+    const sp3 = await insMovie({
+      ten: 'Jumanji: Thế Giới Đảo Chiều',
+      mo_ta: 'Suất chiếu đặc biệt phần tiếp theo của loạt phim phiêu lưu hài hước đình đám khi trò chơi Jumanji đảo lộn mọi quy luật.',
+      dao_dien: 'Đang cập nhật',
+      dien_vien: 'Đang cập nhật',
+      thoi_luong: 121,
+      the_loai: 'Phiêu lưu, Hài hước',
+      do_tuoi: 'T13',
+      ngay_khoi_chieu: dateOnly(1),
+      dinh_dang: '2D Phụ đề',
+      poster: '/assets/posters/beta-13-5c043849.jpg',
+      trailer: 'https://www.youtube.com/embed/Gty6v9z0m5c',
+      nhan_hot: 1,
+      trang_thai: 'dac_biet',
+    });
+
+    // Phim sắp chiếu (20 phim từ Beta Cinemas)
+    const comingSoonMovies = [
+      ['Huyết Thống', 106, 'Kinh dị', 'T18', '2026-12-25', '/assets/posters/beta-11-cc729efe.jpg', 'https://www.youtube.com/embed/T9_qgPR3h10', 1],
+      ['David: Cậu Bé Chăn Cừu', 109, 'Hoạt hình, Phiêu lưu', 'P', '2026-12-25', '/assets/posters/beta-12-4036483e.jpg', 'https://www.youtube.com/embed/GJhVQbjxr0g', 1],
+      ['Jumanji: Thế Giới Đảo Chiều', 121, 'Phiêu lưu, Hài hước', 'T13', '2026-12-25', '/assets/posters/beta-13-5c043849.jpg', 'https://www.youtube.com/embed/Gty6v9z0m5c', 1],
+      ['Muông Thú Bánh Quy', 90, 'Hoạt hình, Phiêu lưu', 'P', '2026-12-25', '/assets/posters/beta-14-1b51f6b7.jpg', 'https://www.youtube.com/embed/H2UMjOY_l2w', 0],
+      ['Người Mẹ Xấu', 120, 'Tình cảm, Hành động', 'P', '2026-12-31', '/assets/posters/beta-15-19fa63c3.jpg', 'https://www.youtube.com/embed/j91XDpGxcc0', 0],
+      ['Độc Phụ', 120, 'Kinh dị', 'P', '2027-01-01', '/assets/posters/beta-16-1049c5a0.jpg', 'https://www.youtube.com/embed/YbgM-Z0ctI4', 0],
+      ['Phim Angry Birds 3', 98, 'Hoạt hình', 'P', '2027-01-01', '/assets/posters/beta-17-519b5561.png', 'https://www.youtube.com/embed/rMdUkUVb1WY', 1],
+      ['Trên Con Đường Mới', 119, 'Hành động, Tình cảm', 'T18', '2027-01-01', '/assets/posters/beta-18-c033ce21.jpg', 'https://www.youtube.com/embed/m82Efx1f-WI', 0],
+      ['Bà Chúa Tuyết', 99, 'Kinh dị', 'P', '2027-01-08', '/assets/posters/beta-19-1df61a98.jpg', 'https://www.youtube.com/embed/WrC9P7fm2Xc', 0],
+      ['Cộng Trừ Nhân Chia', 120, 'Hồi hộp, Ly kì', 'P', '2027-01-08', '/assets/posters/beta-20-429df77e.jpg', 'https://www.youtube.com/embed/UYxZx_7LSK0', 0],
+      ['Ma Cúp Bế', 110, 'Kinh dị', 'P', '2027-01-08', '/assets/posters/beta-21-1cfb3fb5.jpg', 'https://www.youtube.com/embed/lz4ScLnWaX0', 0],
+      ['Thám Tử Lừng Danh Conan: Vụ Án Mạng Số 30', 93, 'Hành động, Hoạt hình', 'P', '2027-01-08', '/assets/posters/beta-22-688d1972.png', 'https://www.youtube.com/embed/pTG-TmB6cE8', 1],
+      ['Viên Đạn Cuối Cùng', 120, 'Thể Thao', 'P', '2027-01-08', '/assets/posters/beta-23-4a8fbd70.png', 'https://www.youtube.com/embed/1Nbo6i0emGg', 0],
+      ['Mật Vụ Ong 2', 106, 'Hành động, Giật gân', 'P', '2027-01-15', '/assets/posters/beta-24-c50ac564.jpg', 'https://www.youtube.com/embed/syw1FVYfnBM', 1],
+      ['Nhất Quỷ Nhì Ma', 103, 'Kinh dị, Tâm lý', 'T18', '2027-01-15', '/assets/posters/beta-25-c7fb14d3.jpg', 'https://www.youtube.com/embed/VBCPRCxg130', 0],
+      ['Vỏ Bọc Của Quỷ', 85, 'Tâm lý, Giật gân', 'P', '2027-01-15', '/assets/posters/beta-26-61ffd1ad.png', 'https://www.youtube.com/embed/Qqpn8l4jRTU', 0],
+      ['Chuyến Đi Nhớ Đời', 120, 'Gia đình', 'P', '2027-01-22', '/assets/posters/beta-27-82e6d2e1.jpg', 'https://www.youtube.com/embed/CGxjGHyMXjM', 0],
+      ['Hậu Duệ Máu Và Xương', 120, 'Phiêu lưu', 'P', '2027-01-22', '/assets/posters/beta-28-a1f28edf.png', 'https://www.youtube.com/embed/0AN7mWk26so', 0],
+      ['Loạn Thế: Nghĩa Khí Anh Hùng', 120, 'Hành động, Hài hước', 'P', '2027-02-06', '/assets/posters/beta-29-0a2d63a1.jpg', 'https://www.youtube.com/embed/TCp3xkxSs8I', 0],
+      ['Thám Tử Kiên 2: Lời Nguyền Hoàng Kim', 120, 'Trinh thám, Hồi Hộp', 'P', '2027-02-06', '/assets/posters/beta-30-3b32acd3.jpg', 'https://www.youtube.com/embed/Ti1ufFrgnn8', 1],
+    ];
+    for (const [ten, thoi_luong, the_loai, do_tuoi, ngay_khoi_chieu, poster, trailer, nhan_hot] of comingSoonMovies) {
+      await insMovie({
+        ten,
+        mo_ta: `Phim ${ten} (${the_loai}) — Khởi chiếu tại TLU Cinema từ ngày ${ngay_khoi_chieu.split('-').reverse().join('/')}.`,
+        dao_dien: 'Đang cập nhật',
+        dien_vien: 'Đang cập nhật',
+        thoi_luong,
+        the_loai,
+        do_tuoi,
+        ngay_khoi_chieu,
+        dinh_dang: '2D Phụ đề',
+        poster,
+        trailer,
+        nhan_hot,
+        trang_thai: 'sap_chieu',
+      });
+    }
 
     // 7. Combos
     const insCombo = (ten, mo_ta, gia) =>
@@ -345,7 +464,11 @@ async function seed({ force = false } = {}) {
     }
 
     // 11. Showtimes
-    const movieDurations = { [m1]: 128, [m2]: 108, [m3]: 112, [m4]: 96, [m5]: 104, [m6]: 118 };
+    const movieDurations = {
+      [m1]: 150, [m2]: 150, [m3]: 125, [m4]: 67, [m5]: 127,
+      [m6]: 113, [m7]: 85, [m8]: 115, [m9]: 119, [m10]: 100,
+      [sp1]: 106, [sp2]: 109, [sp3]: 121,
+    };
     const addShow = async (movieId, roomId, dayOffset, startH, startM) => {
       const start = dStr(dayOffset, startH, startM);
       const startDate = new Date(start.replace(' ', 'T'));
@@ -393,10 +516,14 @@ async function seed({ force = false } = {}) {
       await addShow(m3, rooms[3].id, day, 21, 0);
 
       await addShow(m1, rooms[4].id, day, 10, 30);
-      await addShow(m5, rooms[4].id, day, 13, 30);
-      await addShow(m2, rooms[4].id, day, 16, 0);
-      await addShow(m6, rooms[4].id, day, 19, 0);
-      await addShow(m1, rooms[4].id, day, 21, 45);
+      await addShow(m7, rooms[4].id, day, 13, 30);
+      await addShow(m8, rooms[4].id, day, 16, 0);
+      await addShow(m9, rooms[4].id, day, 19, 0);
+      await addShow(m10, rooms[4].id, day, 21, 30);
+
+      await addShow(sp1, rooms[3].id, day, 10, 30);
+      await addShow(sp2, rooms[2].id, day, 22, 15);
+      await addShow(sp3, rooms[1].id, day, 22, 45);
     }
 
     // 12. Sample Orders
@@ -471,10 +598,10 @@ async function seed({ force = false } = {}) {
 
     // 13. Reviews
     const revs = [
-      [cust1Id, m1, 5, 'Kỹ xảo Sài Gòn 2099 quá mãn nhãn! Âm thanh phòng VIP TLU Tây Sơn đánh cực đã tai.'],
+      [cust1Id, m1, 5, 'Kỹ xảo Avengers: Ngày Tận Thế quá mãn nhãn! Âm thanh phòng VIP TLU Tây Sơn đánh cực đã tai.'],
       [cust2Id, m1, 4, 'Nhịp phim nhanh, hành động kịch tính. Rất đáng tiền xem cùng hội bạn!'],
-      [cust3Id, m2, 5, 'Phim nhẹ nhàng, sâu lắng, góc quay mùa thu Hà Nội đẹp như tranh vẽ.'],
-      [cust2Id, m4, 5, 'Cả nhà mình đều thích mê chú mèo rồng Vàng, bé nhà mình cười suốt buổi!'],
+      [cust3Id, m2, 5, 'Dune Phần Ba hoành tráng, góc quay sa mạc đẹp như tranh vẽ.'],
+      [cust2Id, m4, 5, 'Cả nhà mình đều thích mê Pororo, bé nhà mình cười suốt buổi!'],
     ];
     for (const [u, p, d, nd] of revs) {
       await exec(
@@ -495,10 +622,11 @@ async function seed({ force = false } = {}) {
   });
 
   console.log('[Seed] Done! Demo accounts:');
-  console.log('  Admin:    admin@tlucinema.vn / admin123');
-  console.log('  Staff 1:  staff1@tlucinema.vn / staff123 (TLU Tây Sơn)');
-  console.log('  Staff 2:  staff2@tlucinema.vn / staff123 (TLU Cầu Giấy)');
-  console.log('  Customer: khachhang@gmail.com / 123456');
+  console.log('  Admin:       admin@tlucinema.vn / admin123');
+  console.log('  NV Tây Sơn:  nv.tayson@tlucinema.vn / staff123 (TLU Tây Sơn)');
+  console.log('  NV Cầu Giấy: nv.caugiay@tlucinema.vn / staff123 (TLU Cầu Giấy)');
+  console.log('  NV Mỹ Đình:  nv.mydinh@tlucinema.vn / staff123 (TLU Mỹ Đình)');
+  console.log('  Customer:    khachhang@gmail.com / 123456');
 }
 
 if (require.main === module) {

@@ -86,10 +86,12 @@ export function LoginPage() {
 
           <div className="pt-4 border-t border-slate-200">
             <p className="text-xs font-bold uppercase text-slate-500 mb-2">Điền nhanh tài khoản thử nghiệm:</p>
-            <div className="grid grid-cols-3 gap-2 text-xs">
-              <button type="button" onClick={() => quickFill('khachhang@gmail.com', '123456')} className="py-1.5 rounded bg-sky-50 hover:bg-sky-100 text-[#03599d] font-semibold border border-sky-200">Khách hàng</button>
-              <button type="button" onClick={() => quickFill('staff1@tlucinema.vn', 'staff123')} className="py-1.5 rounded bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold border border-amber-200">Nhân viên</button>
-              <button type="button" onClick={() => quickFill('admin@tlucinema.vn', 'admin123')} className="py-1.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold border border-slate-300">Quản trị</button>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+              <button type="button" onClick={() => quickFill('khachhang@gmail.com', '123456')} className="py-1.5 px-2 rounded bg-sky-50 hover:bg-sky-100 text-[#03599d] font-semibold border border-sky-200 cursor-pointer">Khách hàng</button>
+              <button type="button" onClick={() => quickFill('admin@tlucinema.vn', 'admin123')} className="py-1.5 px-2 rounded bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold border border-slate-300 cursor-pointer">Quản trị</button>
+              <button type="button" onClick={() => quickFill('nv.tayson@tlucinema.vn', 'staff123')} className="py-1.5 px-2 rounded bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold border border-amber-200 cursor-pointer">NV Tây Sơn</button>
+              <button type="button" onClick={() => quickFill('nv.caugiay@tlucinema.vn', 'staff123')} className="py-1.5 px-2 rounded bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold border border-amber-200 cursor-pointer">NV Cầu Giấy</button>
+              <button type="button" onClick={() => quickFill('nv.mydinh@tlucinema.vn', 'staff123')} className="py-1.5 px-2 rounded bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold border border-amber-200 cursor-pointer">NV Mỹ Đình</button>
             </div>
           </div>
         </form>
@@ -218,7 +220,7 @@ export function ForgotPasswordPage() {
           {error && <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">{error}</div>}
           {step === 1 ? (
             <form onSubmit={handleRequest} className="space-y-4">
-              <p className="text-sm text-slate-600">Nhập email tài khoản để nhận mã xác nhận đặt lại mật khẩu (FR-03).</p>
+              <p className="text-sm text-slate-600">Nhập email tài khoản để nhận mã xác nhận đặt lại mật khẩu.</p>
               <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="khachhang@gmail.com" className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm" />
               <button className="w-full btn-beta py-2.5 rounded-lg font-oswald uppercase font-bold">Gửi mã xác nhận</button>
             </form>

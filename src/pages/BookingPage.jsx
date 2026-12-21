@@ -84,7 +84,7 @@ export default function BookingPage() {
         return prev.filter((s) => s.id !== seat.id);
       }
       if (prev.length >= 8) {
-        showToast('Mỗi đơn hàng chỉ được chọn tối đa 8 ghế (BR-01).', 'error');
+        showToast('Mỗi đơn hàng chỉ được chọn tối đa 8 ghế.', 'error');
         return prev;
       }
       return [...prev, seat];
@@ -195,11 +195,11 @@ export default function BookingPage() {
   };
 
   if (loading || !showtime) {
-    return <div className="max-w-[1200px] mx-auto px-4 py-16 text-center text-slate-400">Đang tải sơ đồ ghế...</div>;
+    return <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center text-slate-400">Đang tải sơ đồ ghế...</div>;
   }
 
   return (
-    <div className="max-w-[1200px] mx-auto px-4 py-8">
+    <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Progress breadcrumb */}
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <button onClick={() => navigate(-1)} className="text-sm text-slate-600 hover:text-[#03599d] flex items-center gap-1 font-semibold">
@@ -453,7 +453,7 @@ export default function BookingPage() {
                     className={`p-3 rounded-xl border-2 text-left transition ${paymentMethod === 'gia_lap' ? 'border-[#03599d] bg-sky-50' : 'border-slate-200'}`}
                   >
                     <div className="font-bold text-slate-800 flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-emerald-600" /> Thanh toán giả lập</div>
-                    <p className="text-xs text-slate-500 mt-0.5">Không lưu thông tin thẻ (NFR-05)</p>
+                    <p className="text-xs text-slate-500 mt-0.5">Không lưu thông tin thẻ</p>
                   </button>
                 </div>
               </div>

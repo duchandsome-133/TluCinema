@@ -7,7 +7,7 @@ import { useApp } from '../context/AppContext';
 export function BranchesPage() {
   const { branches, selectBranch } = useApp();
   return (
-    <div className="max-w-[1200px] mx-auto px-4 py-10">
+    <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <h1 className="font-oswald uppercase text-3xl font-bold text-[#03599d] border-b-2 border-[#03599d] pb-3 mb-8">
         Hệ thống cụm rạp TLU Cinema
       </h1>
@@ -50,7 +50,7 @@ export function PricesPage() {
     data.prices.find((p) => p.loai_ghe === loaiGhe && p.loai_ngay === loaiNgay)?.gia || 0;
 
   return (
-    <div className="max-w-[1200px] mx-auto px-4 py-10 space-y-10">
+    <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
       <div>
         <h1 className="font-oswald uppercase text-3xl font-bold text-[#03599d] border-b-2 border-[#03599d] pb-3 mb-6">
           Bảng giá vé niêm yết
@@ -114,7 +114,7 @@ export function NewsPage() {
   }, [filter]);
 
   return (
-    <div className="max-w-[1200px] mx-auto px-4 py-10">
+    <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-[#03599d] pb-3 mb-8">
         <h1 className="font-oswald uppercase text-3xl font-bold text-[#03599d]">Tin mới và ưu đãi</h1>
         <div className="flex gap-2">
@@ -175,7 +175,7 @@ export function EmailDemoPage() {
             <Mail className="w-7 h-7" /> Hộp thư email mô phỏng
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Hiển thị toàn bộ email hệ thống đã gửi (vé điện tử QR, đặt lại mật khẩu, hủy vé, hoàn tiền — phục vụ kiểm thử FR-03, FR-17, FR-34).
+            Hiển thị toàn bộ email hệ thống đã gửi (vé điện tử QR, đặt lại mật khẩu, hủy vé, hoàn tiền).
           </p>
         </div>
         <button onClick={load} className="btn-beta-outline px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-1.5">

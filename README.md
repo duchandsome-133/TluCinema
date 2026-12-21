@@ -39,8 +39,9 @@ Truy cập: `http://localhost:3000` (hoặc chạy chế độ dev song song `np
 | Vai trò | Email | Mật khẩu | Ghi chú |
 | --- | --- | --- | --- |
 | **Quản trị viên** | `admin@tlucinema.vn` | `admin123` | Toàn quyền hệ thống, báo cáo Excel, duyệt hoàn tiền |
-| **Nhân viên rạp 1** | `staff1@tlucinema.vn` | `staff123` | Chi nhánh **TLU Tây Sơn** (BR-09) |
-| **Nhân viên rạp 2** | `staff2@tlucinema.vn` | `staff123` | Chi nhánh **TLU Cầu Giấy** (BR-09) |
+| **NV TLU Tây Sơn** | `nv.tayson@tlucinema.vn` | `staff123` | Chi nhánh **TLU Tây Sơn** |
+| **NV TLU Cầu Giấy** | `nv.caugiay@tlucinema.vn` | `staff123` | Chi nhánh **TLU Cầu Giấy** |
+| **NV TLU Mỹ Đình** | `nv.mydinh@tlucinema.vn` | `staff123` | Chi nhánh **TLU Mỹ Đình** |
 | **Khách hàng** | `khachhang@gmail.com` | `123456` | Có sẵn 1 vé **Đã sử dụng** (đánh giá phim) & 1 vé **Đã thanh toán** (QR / hủy vé) |
 
 Mã giảm giá mẫu: `TLUSINHVIEN` (-20%, tối đa 30.000đ), `WELCOME20K` (-20.000đ đơn từ 100.000đ), `BETA50K` (-50.000đ đơn từ 250.000đ).

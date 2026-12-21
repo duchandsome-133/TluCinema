@@ -2,13 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { Plus, Trash2, Lock, Unlock, XCircle, Eye, EyeOff } from 'lucide-react';
 import { apiFetch, formatMoney, formatDateTimeVN, formatDateVN } from '../../api';
 import { useApp } from '../../context/AppContext';
+import AdminMoviesSection from './AdminMoviesSection';
+import AdminShowtimeScheduler from './AdminShowtimeScheduler';
 
 export default function AdminCatalogTab({ section, branches, reloadBranches }) {
   const { showToast } = useApp();
-  const [movies, setMovies] = useState([]);
   const [rooms, setRooms] = useState([]);
   const [roomSeatView, setRoomSeatView] = useState(null);
-  const [showtimes, setShowtimes] = useState([]);
   const [prices, setPrices] = useState([]);
   const [configs, setConfigs] = useState([]);
   const [promos, setPromos] = useState([]);
@@ -19,8 +19,6 @@ export default function AdminCatalogTab({ section, branches, reloadBranches }) {
   const [reviews, setReviews] = useState([]);
 
   // Quick add forms
-  const [movieForm, setMovieForm] = useState({ ten: '', the_loai: 'Hành động', thoi_luong: 110, do_tuoi: 'T13', ngay_khoi_chieu: new Date().toISOString().slice(0, 10), trang_thai: 'dang_chieu', poster: '/assets/poster-action.jpg', mo_ta: '' });
-  const [showForm, setShowForm] = useState({ phim_id: '', phong_id: '', gio_bat_dau: '' });
   const [branchForm, setBranchForm] = useState({ ten: '', dia_chi: '', so_dien_thoai: '' });
   const [staffForm, setStaffForm] = useState({ ho_ten: '', email: '', mat_khau: 'staff123', chi_nhanh_id: '' });
   const [promoForm, setPromoForm] = useState({ ma: '', mo_ta: '', loai_giam: 'phan_tram', muc_giam: 15, han_dung: '2027-12-31', so_luot_toi_da: 100 });
@@ -28,13 +26,7 @@ export default function AdminCatalogTab({ section, branches, reloadBranches }) {
   const [roomForm, setRoomForm] = useState({ chi_nhanh_id: '', ten_phong: '', so_hang: 7, so_cot: 10 });
 
   const loadAll = () => {
-    if (section === 'movies') apiFetch('/api/admin/movies').then(setMovies).catch(() => {});
     if (section === 'rooms') apiFetch('/api/admin/rooms').then(setRooms).catch(() => {});
-    if (section === 'showtimes') {
-      apiFetch('/api/admin/movies').then(setMovies).catch(() => {});
-      apiFetch('/api/admin/rooms').then(setRooms).catch(() => {});
-      apiFetch('/api/admin/showtimes').then(setShowtimes).catch(() => {});
-    }
     if (section === 'pricing') apiFetch('/api/admin/prices').then((d) => { setPrices(d.prices); setConfigs(d.configs); }).catch(() => {});
     if (section === 'marketing') {
       apiFetch('/api/admin/promos').then(setPromos).catch(() => {});
@@ -53,63 +45,11 @@ export default function AdminCatalogTab({ section, branches, reloadBranches }) {
   };
 
   if (section === 'movies') {
-    return (
-      <div className="space-y-5">
-        <form
-          onSubmit={(e) => { e.preventDefault(); act(() => apiFetch('/api/admin/movies', { method: 'POST', body: JSON.stringify(movieForm) }), 'Đã thêm phim mới!'); }}
-          className="bg-slate-50 p-4 rounded-xl border border-slate-200 grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs"
-        >
-          <input required placeholder="Tên phim" value={movieForm.ten} onChange={(e) => setMovieForm({ ...movieForm, ten: e.target.value })} className="px-3 py-2 rounded border bg-white sm:col-span-2" />
-          <input required placeholder="Thể loại" value={movieForm.the_loai} onChange={(e) => setMovieForm({ ...movieForm, the_loai: e.target.value })} className="px-3 py-2 rounded border bg-white" />
-          <input type="number" required placeholder="Phút" value={movieForm.thoi_luong} onChange={(e) => setMovieForm({ ...movieForm, thoi_luong: Number(e.target.value) })} className="px-3 py-2 rounded border bg-white" />
-          <select value={movieForm.do_tuoi} onChange={(e) => setMovieForm({ ...movieForm, do_tuoi: e.target.value })} className="px-3 py-2 rounded border bg-white">
-            <option value="P">P</option><option value="T13">T13</option><option value="T16">T16</option><option value="T18">T18</option>
-          </select>
-          <select value={movieForm.trang_thai} onChange={(e) => setMovieForm({ ...movieForm, trang_thai: e.target.value })} className="px-3 py-2 rounded border bg-white">
-            <option value="dang_chieu">Đang chiếu</option><option value="sap_chieu">Sắp chiếu</option><option value="dac_biet">Suất đặc biệt</option>
-          </select>
-          <input type="date" value={movieForm.ngay_khoi_chieu} onChange={(e) => setMovieForm({ ...movieForm, ngay_khoi_chieu: e.target.value })} className="px-3 py-2 rounded border bg-white" />
-          <button className="btn-beta rounded font-oswald uppercase font-bold flex items-center justify-center gap-1 cursor-pointer"><Plus className="w-4 h-4" /> Thêm phim</button>
-        </form>
+    return <AdminMoviesSection />;
+  }
 
-        <div className="bg-white rounded-xl border border-slate-200 overflow-x-auto">
-          <table className="w-full text-xs">
-            <thead className="bg-slate-50 uppercase text-slate-500">
-              <tr><th className="px-3 py-2.5 text-left">Phim</th><th className="px-3 py-2.5">Thể loại</th><th className="px-3 py-2.5">Thời lượng</th><th className="px-3 py-2.5">Trạng thái</th><th className="px-3 py-2.5">Thao tác</th></tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {movies.map((m) => (
-                <tr key={m.id}>
-                  <td className="px-3 py-2 flex items-center gap-2">
-                    <img src={m.poster} alt="" className="w-9 h-12 rounded object-cover" />
-                    <div><strong>{m.ten}</strong><br /><span className={`text-[10px] px-1.5 rounded font-bold age-badge-${m.do_tuoi}`}>{m.do_tuoi}</span></div>
-                  </td>
-                  <td className="px-3 py-2 text-center">{m.the_loai}</td>
-                  <td className="px-3 py-2 text-center">{m.thoi_luong} phút</td>
-                  <td className="px-3 py-2 text-center">
-                    <select
-                      value={m.trang_thai}
-                      onChange={(e) => act(() => apiFetch(`/api/admin/movies/${m.id}`, { method: 'PUT', body: JSON.stringify({ trang_thai: e.target.value }) }), 'Đã cập nhật trạng thái phim')}
-                      className="px-2 py-1 rounded border text-xs"
-                    >
-                      <option value="dang_chieu">Đang chiếu</option>
-                      <option value="sap_chieu">Sắp chiếu</option>
-                      <option value="dac_biet">Đặc biệt</option>
-                      <option value="ngung_chieu">Ngừng chiếu</option>
-                    </select>
-                  </td>
-                  <td className="px-3 py-2 text-center">
-                    <button onClick={() => act(() => apiFetch(`/api/admin/movies/${m.id}`, { method: 'DELETE' }), 'Đã xóa mềm phim')} className="text-red-600 hover:underline inline-flex items-center gap-1 cursor-pointer">
-                      <Trash2 className="w-3.5 h-3.5" /> Xóa mềm
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    );
+  if (section === 'showtimes') {
+    return <AdminShowtimeScheduler />;
   }
 
   if (section === 'rooms') {
@@ -172,62 +112,6 @@ export default function AdminCatalogTab({ section, branches, reloadBranches }) {
             </div>
           </div>
         )}
-      </div>
-    );
-  }
-
-  if (section === 'showtimes') {
-    return (
-      <div className="space-y-5">
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            act(() => apiFetch('/api/admin/showtimes', { method: 'POST', body: JSON.stringify({ phim_id: showForm.phim_id || movies[0]?.id, phong_id: showForm.phong_id || rooms[0]?.id, gio_bat_dau: showForm.gio_bat_dau }) }), 'Đã thêm suất chiếu mới (đã kiểm tra cách 15 phút dọn phòng BR-05)!');
-          }}
-          className="bg-slate-50 p-4 rounded-xl border border-slate-200 grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs"
-        >
-          <select value={showForm.phim_id || movies[0]?.id || ''} onChange={(e) => setShowForm({ ...showForm, phim_id: e.target.value })} className="px-3 py-2 rounded border bg-white">
-            {movies.map((m) => <option key={m.id} value={m.id}>{m.ten} ({m.thoi_luong}p)</option>)}
-          </select>
-          <select value={showForm.phong_id || rooms[0]?.id || ''} onChange={(e) => setShowForm({ ...showForm, phong_id: e.target.value })} className="px-3 py-2 rounded border bg-white">
-            {rooms.map((r) => <option key={r.id} value={r.id}>{r.ten_chi_nhanh} - {r.ten_phong}</option>)}
-          </select>
-          <input type="datetime-local" required value={showForm.gio_bat_dau} onChange={(e) => setShowForm({ ...showForm, gio_bat_dau: e.target.value })} className="px-3 py-2 rounded border bg-white" />
-          <button className="btn-beta rounded font-oswald uppercase font-bold cursor-pointer">Thêm suất chiếu</button>
-        </form>
-
-        <div className="bg-white rounded-xl border border-slate-200 overflow-x-auto max-h-[520px]">
-          <table className="w-full text-xs">
-            <thead className="bg-slate-50 uppercase text-slate-500 sticky top-0">
-              <tr><th className="px-3 py-2 text-left">Phim</th><th className="px-3 py-2 text-left">Rạp / Phòng</th><th className="px-3 py-2">Giờ chiếu</th><th className="px-3 py-2">Đã đặt</th><th className="px-3 py-2">Trạng thái</th><th className="px-3 py-2">FR-35</th></tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {showtimes.slice(0, 60).map((s) => (
-                <tr key={s.id}>
-                  <td className="px-3 py-2 font-bold">{s.ten_phim}</td>
-                  <td className="px-3 py-2">{s.ten_chi_nhanh} • {s.ten_phong}</td>
-                  <td className="px-3 py-2 text-center">{formatDateTimeVN(s.gio_bat_dau)}</td>
-                  <td className="px-3 py-2 text-center">{s.ghe_da_dat}/{s.tong_ghe}</td>
-                  <td className="px-3 py-2 text-center">{s.trang_thai === 'mo_ban' ? <span className="text-emerald-700 font-bold">Mở bán</span> : <span className="text-red-600 font-bold">Đã hủy</span>}</td>
-                  <td className="px-3 py-2 text-center">
-                    {s.trang_thai === 'mo_ban' && (
-                      <button
-                        onClick={() => {
-                          if (window.confirm(`Hủy suất chiếu này và tự động tạo hoàn tiền 100% cho toàn bộ đơn đã thanh toán?`)) {
-                            act(() => apiFetch(`/api/admin/showtimes/${s.id}/cancel-all`, { method: 'POST', body: JSON.stringify({ ly_do: 'Hủy lịch bảo trì phòng chiếu' }) }), 'Đã hủy hàng loạt suất chiếu!');
-                          }
-                        }}
-                        className="text-red-600 hover:underline inline-flex items-center gap-1 cursor-pointer"
-                      >
-                        <XCircle className="w-3.5 h-3.5" /> Hủy suất
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
       </div>
     );
   }
