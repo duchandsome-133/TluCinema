@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="50%" stop-color="#1e3a5f"/>
+      <stop offset="100%" stop-color="#0c4a6e"/>
+    </linearGradient>
+    <radialGradient id="spot" cx="52%" cy="32%" r="48%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.7"/>
+      <stop offset="60%" stop-color="#03599d" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="900" fill="url(#bg)"/>
+  <rect width="600" height="900" fill="url(#spot)"/>
+  <!-- City noir grid -->
+  <g fill="#091526" opacity="0.85">
+    <rect x="0" y="520" width="90" height="380"/>
+    <rect x="85" y="450" width="110" height="450"/>
+    <rect x="190" y="500" width="80" height="400"/>
+    <rect x="330" y="470" width="100" height="430"/>
+    <rect x="425" y="420" width="95" height="480"/>
+    <rect x="515" y="510" width="85" height="390"/>
+  </g>
+  <!-- Glowing windows -->
+  <g fill="#facc15" opacity="0.7">
+    <rect x="108" y="485" width="12" height="18"/><rect x="132" y="485" width="12" height="18"/>
+    <rect x="156" y="525" width="12" height="18"/><rect x="450" y="455" width="14" height="20"/>
+    <rect x="478" y="495" width="14" height="20"/><rect x="355" y="505" width="12" height="18"/>
+  </g>
+  <!-- Magnifying glass motif -->
+  <circle cx="300" cy="300" r="145" fill="none" stroke="#38bdf8" stroke-width="14" opacity="0.9"/>
+  <circle cx="300" cy="300" r="128" fill="#0ea5e9" opacity="0.14"/>
+  <line x1="402" y1="405" x2="495" y2="500" stroke="#38bdf8" stroke-width="24" stroke-linecap="round"/>
+  <!-- Red thread evidence -->
+  <path d="M100 180 L300 300 L500 140 M150 380 L300 300 L440 360" fill="none" stroke="#ef4444" stroke-width="3.5" opacity="0.85"/>
+  <circle cx="300" cy="300" r="11" fill="#ef4444"/>
+  <circle cx="100" cy="180" r="7" fill="#ef4444"/>
+  <circle cx="500" cy="140" r="7" fill="#ef4444"/>
+  <!-- Rain streaks -->
+  <g stroke="#bae6fd" stroke-width="1.5" opacity="0.25">
+    <line x1="80" y1="40" x2="40" y2="260"/><line x1="210" y1="20" x2="170" y2="250"/>
+    <line x1="390" y1="10" x2="350" y2="280"/><line x1="540" y1="60" x2="490" y2="310"/>
+  </g>
+  <!-- Detective silhouette -->
+  <path d="M245 890 L262 670 Q272 620 300 615 Q328 620 338 670 L355 890 Z" fill="#020617"/>
+  <circle cx="300" cy="575" r="28" fill="#020617"/>
+  <ellipse cx="300" cy="554" rx="52" ry="9" fill="#020617"/>
+  <path d="M270 554 L280 526 Q300 520 320 526 L330 554 Z" fill="#020617"/>
+  <circle cx="300" cy="300" r="170" fill="none" stroke="#facc15" stroke-width="1.5" stroke-dasharray="6 10" opacity="0.5"/>
+</svg>

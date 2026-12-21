@@ -1,0 +1,105 @@
+@import "tailwindcss";
+
+:root {
+  --beta-blue: #03599d;
+  --beta-blue-dark: #024276;
+  --beta-blue-mid: #258dcf;
+  --beta-blue-light: #3db1f3;
+  --beta-red: #dc2626;
+  --beta-orange: #f97316;
+  --beta-bg: #f8f9fb;
+}
+
+body {
+  font-family: "Source Sans 3", system-ui, -apple-system, sans-serif;
+  background-color: #ffffff;
+  color: #333333;
+}
+
+.font-oswald {
+  font-family: "Oswald", "Source Sans 3", sans-serif;
+}
+
+.btn-beta {
+  background: linear-gradient(90deg, #0a64a7 0%, #258dcf 52%, #3db1f3 100%);
+  background-size: 200% auto;
+  color: #ffffff;
+  transition: background-position 0.3s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+.btn-beta:hover:not(:disabled) {
+  background-position: right center;
+  box-shadow: 0 6px 18px rgba(3, 89, 157, 0.28);
+}
+.btn-beta:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.btn-beta:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-beta-outline {
+  border: 2px solid var(--beta-blue);
+  color: var(--beta-blue);
+  background: #fff;
+  transition: all 0.2s ease;
+}
+.btn-beta-outline:hover {
+  background: var(--beta-blue);
+  color: #fff;
+}
+
+.movie-ribbon {
+  position: absolute;
+  top: 14px;
+  left: -30px;
+  width: 112px;
+  text-align: center;
+  transform: rotate(-42deg);
+  background: linear-gradient(90deg, #e11d48, #f97316);
+  color: #fff;
+  font-family: "Oswald", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 3px 0;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+  z-index: 10;
+}
+
+.age-badge-P { background: #16a34a; color: #fff; }
+.age-badge-T13 { background: #eab308; color: #1f2937; }
+.age-badge-T16 { background: #f97316; color: #fff; }
+.age-badge-T18 { background: #dc2626; color: #fff; }
+
+/* Subtle custom scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #f1f5f9; }
+::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: #03599d; }
+
+/* Thermal/Regular Ticket Printing (NFR-09) */
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  .printable-ticket,
+  .printable-ticket * {
+    visibility: visible !important;
+  }
+  .printable-ticket {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    max-width: 340px !important;
+    margin: 0 auto !important;
+    padding: 12px !important;
+    background: #fff !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}

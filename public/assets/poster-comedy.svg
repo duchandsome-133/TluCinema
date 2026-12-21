@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0ea5e9"/>
+      <stop offset="55%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#fef08a"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#03599d"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="50%" cy="42%" r="28%">
+      <stop offset="0%" stop-color="#fff7ed"/>
+      <stop offset="60%" stop-color="#facc15"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="900" fill="url(#sky)"/>
+  <circle cx="300" cy="380" r="210" fill="url(#sun)"/>
+  <circle cx="300" cy="380" r="105" fill="#fef08a" opacity="0.95"/>
+  <path d="M0 540 Q150 510 300 540 T600 530 V900 H0 Z" fill="url(#sea)"/>
+  <path d="M0 580 Q150 560 300 585 T600 570 V600 Q450 610 300 600 T0 600 Z" fill="#bae6fd" opacity="0.35"/>
+  <path d="M0 680 Q180 650 380 690 T600 660 V900 H0 Z" fill="#fde68a"/>
+  <path d="M0 725 Q220 705 420 735 T600 710 V900 H0 Z" fill="#f59e0b" opacity="0.22"/>
+  <!-- Retro van silhouette -->
+  <g transform="translate(155, 535)">
+    <rect x="0" y="25" width="290" height="125" rx="34" fill="#facc15" stroke="#03599d" stroke-width="6"/>
+    <path d="M35 28 H255 Q280 28 282 55 L286 88 H8 L12 55 Q15 28 35 28 Z" fill="#ffffff"/>
+    <rect x="28" y="40" width="68" height="38" rx="8" fill="#0ea5e9" opacity="0.85"/>
+    <rect x="108" y="40" width="76" height="38" rx="8" fill="#0ea5e9" opacity="0.85"/>
+    <rect x="196" y="40" width="66" height="38" rx="8" fill="#0ea5e9" opacity="0.85"/>
+    <circle cx="65" cy="150" r="28" fill="#1e293b"/>
+    <circle cx="65" cy="150" r="13" fill="#e2e8f0"/>
+    <circle cx="225" cy="150" r="28" fill="#1e293b"/>
+    <circle cx="225" cy="150" r="13" fill="#e2e8f0"/>
+    <!-- Surfboard on roof -->
+    <ellipse cx="145" cy="12" rx="115" ry="12" fill="#f97316" stroke="#fff" stroke-width="3"/>
+    <line x1="35" y1="12" x2="255" y2="12" stroke="#fef08a" stroke-width="4"/>
+  </g>
+  <!-- Palm leaves -->
+  <g fill="#0f766e" opacity="0.85">
+    <path d="M-20 80 Q110 110 175 210 Q90 165 -20 140 Z"/>
+    <path d="M-20 150 Q120 180 150 290 Q70 225 -20 205 Z"/>
+    <path d="M620 90 Q490 120 425 220 Q510 175 620 150 Z"/>
+  </g>
+  <!-- Subtle sparkle dots -->
+  <circle cx="120" cy="190" r="6" fill="#fff" opacity="0.8"/>
+  <circle cx="480" cy="240" r="8" fill="#fff" opacity="0.7"/>
+  <circle cx="220" cy="130" r="5" fill="#fff" opacity="0.75"/>
+  <text x="300" y="830" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="38" fill="#03599d" letter-spacing="4" opacity="0.22">SUMMER TRIP</text>
+</svg>

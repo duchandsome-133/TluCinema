@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <defs>
+    <linearGradient id="cb" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#03599d"/>
+      <stop offset="100%" stop-color="#3db1f3"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" rx="20" fill="url(#cb)"/>
+  <circle cx="320" cy="70" r="90" fill="#fff" opacity="0.08"/>
+  <circle cx="80" cy="240" r="70" fill="#facc15" opacity="0.12"/>
+  <!-- Popcorn tub -->
+  <g transform="translate(105, 85)">
+    <circle cx="42" cy="18" r="18" fill="#fef08a"/><circle cx="70" cy="8" r="20" fill="#fde047"/>
+    <circle cx="96" cy="20" r="17" fill="#fef08a"/><circle cx="58" cy="24" r="16" fill="#fffbeb"/>
+    <polygon points="15,32 120,32 104,165 31,165" fill="#dc2626"/>
+    <polygon points="36,32 54,32 51,165 40,165" fill="#ffffff"/>
+    <polygon points="78,32 96,32 90,165 76,165" fill="#ffffff"/>
+  </g>
+  <!-- Soda cup -->
+  <g transform="translate(232, 72)">
+    <line x1="42" y1="-22" x2="36" y2="42" stroke="#facc15" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="38" cy="40" rx="34" ry="8" fill="#e2e8f0"/>
+    <polygon points="8,42 68,42 58,176 18,176" fill="#0ea5e9" stroke="#fff" stroke-width="3"/>
+    <circle cx="38" cy="108" r="16" fill="#fff" opacity="0.9"/>
+  </g>
+</svg>
