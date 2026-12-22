@@ -137,18 +137,12 @@ export default function Navbar() {
       <div className="border-b border-slate-200">
         <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 h-[82px] flex items-center gap-4 lg:gap-6">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
-            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#03599d] via-[#258dcf] to-[#3db1f3] flex items-center justify-center shadow-md group-hover:scale-105 transition">
-              <Film className="w-6 h-6 text-white" />
-            </div>
-            <div className="leading-none">
-              <div className="font-oswald font-bold text-[26px] tracking-tight text-[#03599d] flex items-center">
-                TLU<span className="text-[#f97316] ml-0.5">CINEMA</span>
-              </div>
-              <div className="text-[10px] tracking-[0.18em] text-slate-500 font-semibold uppercase mt-0.5">
-                Đặt vé trực tuyến
-              </div>
-            </div>
+          <Link to="/" className="flex items-center shrink-0 group">
+            <img
+              src="/images/tlu-cinema-logo.webp"
+              alt="TLU Cinema"
+              className="h-[48px] sm:h-[56px] lg:h-[64px] w-auto object-contain transition group-hover:opacity-90"
+            />
           </Link>
 
           {/* Desktop nav + User info */}

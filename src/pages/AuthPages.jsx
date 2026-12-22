@@ -40,6 +40,13 @@ export function LoginPage() {
 
   return (
     <div className="max-w-md mx-auto px-4 py-12">
+      <div className="flex justify-center mb-6">
+        <img
+          src="/images/tlu-cinema-logo.webp"
+          alt="TLU Cinema"
+          className="h-[68px] w-auto object-contain"
+        />
+      </div>
       <div className="bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden">
         <div className="bg-gradient-to-r from-[#03599d] to-[#258dcf] p-6 text-white text-center">
           <LogIn className="w-8 h-8 mx-auto mb-2" />
@@ -134,6 +141,13 @@ export function RegisterPage() {
 
   return (
     <div className="max-w-md mx-auto px-4 py-12">
+      <div className="flex justify-center mb-6">
+        <img
+          src="/images/tlu-cinema-logo.webp"
+          alt="TLU Cinema"
+          className="h-[68px] w-auto object-contain"
+        />
+      </div>
       <div className="bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden">
         <div className="bg-gradient-to-r from-[#03599d] to-[#258dcf] p-6 text-white text-center">
           <UserPlus className="w-8 h-8 mx-auto mb-2" />

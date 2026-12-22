@@ -48,10 +48,17 @@ export default function AdminPage() {
 
   return (
     <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <div className="mb-6 border-b-2 border-[#03599d] pb-3 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-oswald uppercase text-3xl font-bold text-[#03599d]">Quản trị hệ thống TLU Cinema</h1>
-          <p className="text-xs text-slate-500 mt-0.5">Quản lý chi nhánh, phim, phòng chiếu, suất chiếu, giá vé, đơn hàng, hoàn tiền và báo cáo doanh thu.</p>
+      <div className="mb-6 border-b-2 border-[#03599d] pb-3 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <img
+            src="/images/tlu-cinema-logo.webp"
+            alt="TLU Cinema"
+            className="h-[60px] w-auto object-contain shrink-0"
+          />
+          <div>
+            <h1 className="font-oswald uppercase text-2xl sm:text-3xl font-bold text-[#03599d]">Quản trị hệ thống TLU Cinema</h1>
+            <p className="text-xs text-slate-500 mt-0.5">Quản lý chi nhánh, phim, phòng chiếu, suất chiếu, giá vé, đơn hàng, hoàn tiền và báo cáo doanh thu.</p>
+          </div>
         </div>
       </div>
 

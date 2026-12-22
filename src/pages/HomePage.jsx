@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Sparkles, Tag, ArrowRight } from 'lucide-react';
 import { apiFetch, formatDateVN } from '../api';
 import MovieCard from '../components/MovieCard';
+import PromoSideVideo from '../components/PromoSideVideo';
 
 const MOVIE_TABS = [
   { key: 'sap_chieu', label: 'Phim sắp chiếu' },
@@ -119,7 +120,14 @@ export default function HomePage() {
       </section>
 
       {/* Main Movie Section — Beta Cinemas iconic tab switcher */}
-      <section className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-10">
+      <section className="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-6 pt-12 pb-10 flex items-start justify-center gap-5 2xl:gap-8">
+        {/* Left Christmas Promo Banner */}
+        <aside className="hidden xl:block w-[150px] 2xl:w-[216px] shrink-0 sticky top-[max(8.5rem,calc(50vh-170px))] mt-14">
+          <PromoSideVideo />
+        </aside>
+
+        {/* Center Movie List */}
+        <div className="flex-1 max-w-[1380px] min-w-0">
         <div className="flex flex-wrap items-center justify-center gap-6 sm:gap-14 border-b border-slate-200 mb-9">
           {MOVIE_TABS.map((t) => {
             const active = activeTab === t.key;
@@ -162,6 +170,12 @@ export default function HomePage() {
             ))}
           </div>
         )}
+        </div>
+
+        {/* Right Christmas Promo Banner */}
+        <aside className="hidden xl:block w-[150px] 2xl:w-[216px] shrink-0 sticky top-[max(8.5rem,calc(50vh-170px))] mt-14">
+          <PromoSideVideo />
+        </aside>
       </section>
 
       {/* Active promo codes strip */}

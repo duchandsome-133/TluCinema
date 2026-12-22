@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Ticket, QrCode, XCircle, Printer, AlertTriangle } from 'lucide-react';
+import { Ticket, QrCode, XCircle, Printer, AlertTriangle, CreditCard } from 'lucide-react';
 import { apiFetch, formatDateTimeVN, formatMoney, ORDER_STATUS_META } from '../api';
 import { useApp } from '../context/AppContext';
 import TicketPrintModal from '../components/TicketPrintModal';
@@ -13,6 +13,9 @@ export default function MyTicketsPage() {
   const [qrOrder, setQrOrder] = useState(null);
   const [cancelModal, setCancelModal] = useState(null);
   const [cancelReason, setCancelReason] = useState('Bận việc đột xuất');
+  const [payModal, setPayModal] = useState(null);
+  const [payMethod, setPayMethod] = useState('vnpay_sandbox');
+  const [paying, setPaying] = useState(false);
 
   const load = () => {
     if (!user) { setLoading(false); return; }
@@ -46,6 +49,26 @@ export default function MyTicketsPage() {
       load();
     } catch (err) {
       showToast(err.message, 'error');
+    }
+  };
+
+  const confirmPay = async () => {
+    if (!payModal) return;
+    setPaying(true);
+    try {
+      const res = await apiFetch(`/api/orders/${payModal.id}/pay`, {
+        method: 'POST',
+        body: JSON.stringify({ phuong_thuc: payMethod, simulate_result: 'success' }),
+      });
+      showToast('Thanh toán thành công! Vé điện tử đã sẵn sàng.');
+      setPayModal(null);
+      load();
+      if (res?.order) setQrOrder(res.order);
+    } catch (err) {
+      showToast(err.message, 'error');
+      load();
+    } finally {
+      setPaying(false);
     }
   };
 
@@ -133,6 +156,14 @@ export default function MyTicketsPage() {
                   )}
                 </div>
                 <div className="flex md:flex-col gap-2 justify-center shrink-0">
+                  {o.trang_thai === 'cho_thanh_toan' && (
+                    <Link
+                      to={`/dat-ve/${o.suat_chieu_id}?orderId=${o.id}`}
+                      className="btn-beta px-4 py-2 rounded-lg text-xs font-oswald uppercase font-bold flex items-center justify-center gap-1.5"
+                    >
+                      <CreditCard className="w-4 h-4" /> Thanh toán tiếp
+                    </Link>
+                  )}
                   {['da_thanh_toan', 'da_su_dung'].includes(o.trang_thai) && (
                     <button
                       onClick={() => setQrOrder(o)}
@@ -161,6 +192,52 @@ export default function MyTicketsPage() {
               </div>
             );
           })}
+        </div>
+      )}
+
+      {/* Continue payment modal */}
+      {payModal && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
+            <h3 className="font-oswald uppercase text-xl font-bold text-[#03599d] flex items-center gap-2">
+              <CreditCard className="w-5 h-5" /> Tiếp tục thanh toán
+            </h3>
+            <div className="bg-slate-50 rounded-xl p-3.5 text-sm space-y-1">
+              <p><span className="text-slate-500">Phim:</span> <strong className="text-slate-800">{payModal.ten_phim}</strong></p>
+              <p><span className="text-slate-500">Mã đặt vé:</span> <strong className="font-mono text-[#03599d]">{payModal.ma_dat_ve}</strong></p>
+              <p><span className="text-slate-500">Số tiền cần thanh toán:</span> <strong className="text-[#f97316]">{formatMoney(payModal.tong_tien)}</strong></p>
+            </div>
+            <div>
+              <label className="block text-sm font-semibold mb-1.5">Phương thức thanh toán</label>
+              <select
+                value={payMethod}
+                onChange={(e) => setPayMethod(e.target.value)}
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white"
+              >
+                <option value="vnpay_sandbox">VNPay Sandbox (Thẻ / QR)</option>
+                <option value="momo_mock">Ví MoMo</option>
+                <option value="zalopay_mock">Ví ZaloPay</option>
+              </select>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                disabled={paying}
+                onClick={() => setPayModal(null)}
+                className="px-4 py-2 rounded-lg border border-slate-300 text-sm font-semibold cursor-pointer disabled:opacity-50"
+              >
+                Đóng
+              </button>
+              <button
+                type="button"
+                disabled={paying}
+                onClick={confirmPay}
+                className="btn-beta px-5 py-2 rounded-lg text-sm font-oswald uppercase font-bold cursor-pointer disabled:opacity-60"
+              >
+                {paying ? 'Đang xử lý...' : 'Xác nhận thanh toán'}
+              </button>
+            </div>
+          </div>
         </div>
       )}
 

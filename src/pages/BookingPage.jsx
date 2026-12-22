@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import {
   Clock, Popcorn, Tag, CreditCard, CheckCircle2, XCircle,
   ArrowLeft, ShieldCheck, AlertTriangle, Plus, Minus,
@@ -10,6 +10,8 @@ import { useApp } from '../context/AppContext';
 export default function BookingPage() {
   const { showtimeId } = useParams();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const resumeOrderId = searchParams.get('orderId');
   const { user, showToast } = useApp();
 
   const [step, setStep] = useState(1); // 1: seats+combo, 2: payment sandbox, 3: success
@@ -47,6 +49,26 @@ export default function BookingPage() {
   useEffect(() => {
     loadSeatMap();
   }, [showtimeId]);
+
+  // Resume pending order payment when navigated from My Tickets (?orderId=...)
+  useEffect(() => {
+    if (!resumeOrderId || !user) return;
+    apiFetch('/api/my-orders')
+      .then((list) => {
+        const found = (list || []).find((o) => String(o.id) === String(resumeOrderId));
+        if (!found) {
+          showToast('Không tìm thấy đơn hàng cần thanh toán.', 'error');
+          return;
+        }
+        if (found.trang_thai !== 'cho_thanh_toan') {
+          showToast('Đơn hàng này đã hết hạn, đã hủy hoặc đã thanh toán.', 'error');
+          return;
+        }
+        setHeldOrder(found);
+        setStep(2);
+      })
+      .catch((err) => showToast(err.message, 'error'));
+  }, [resumeOrderId, user]);
 
   // Countdown timer for 10-minute seat hold (FR-11)
   useEffect(() => {

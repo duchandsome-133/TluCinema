@@ -1022,7 +1022,7 @@ router.get('/reports/revenue', async (req, res) => {
        FROM dbo.don_hang d
        WHERE ${where}
        GROUP BY CONVERT(VARCHAR(10), d.created_at, 23)
-       ORDER BY ngay ASC`,
+       ORDER BY ngay DESC`,
       params
     );
 
@@ -1048,11 +1048,12 @@ router.get('/reports/revenue', async (req, res) => {
 
     const branchFilterSql = branchId ? `WHERE c.id = @branchId` : '';
     const byBranch = await query(
-      `SELECT c.ten AS ten_chi_nhanh,
-              COALESCE(SUM(CASE WHEN ${where} THEN (d.tien_ve + d.tien_combo) ELSE 0 END), 0) AS doanh_thu,
-              SUM(CASE WHEN ${where} THEN 1 ELSE 0 END) AS so_don
+      `SELECT c.id,
+              c.ten AS ten_chi_nhanh,
+              COALESCE(SUM(d.tien_ve + d.tien_combo), 0) AS doanh_thu,
+              COUNT(d.id) AS so_don
        FROM dbo.chi_nhanh c
-       LEFT JOIN dbo.don_hang d ON d.chi_nhanh_id = c.id
+       LEFT JOIN dbo.don_hang d ON d.chi_nhanh_id = c.id AND ${where}
        ${branchFilterSql}
        GROUP BY c.id, c.ten
        ORDER BY doanh_thu DESC`,
@@ -1096,7 +1097,7 @@ router.get('/reports/revenue/export/xlsx', async (req, res) => {
               SUM(d.tien_ve + d.tien_combo) AS doanh_thu
        FROM dbo.don_hang d
        WHERE ${where}
-       GROUP BY CONVERT(VARCHAR(10), d.created_at, 23) ORDER BY ngay ASC`,
+       GROUP BY CONVERT(VARCHAR(10), d.created_at, 23) ORDER BY ngay DESC`,
       params
     );
 
@@ -1190,6 +1191,44 @@ router.post('/banners', async (req, res) => {
   }
 });
 
+router.put('/banners/:id', async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const existing = await queryOne(`SELECT * FROM dbo.banner WHERE id = @id`, { id });
+    if (!existing) return res.status(404).json({ error: 'Không tìm thấy banner.' });
+    const {
+      tieu_de = existing.tieu_de,
+      mo_ta = existing.mo_ta,
+      hinh_anh = existing.hinh_anh,
+      lien_ket = existing.lien_ket,
+      bat_dau = existing.bat_dau,
+      ket_thuc = existing.ket_thuc,
+      thu_tu = existing.thu_tu,
+      trang_thai = existing.trang_thai,
+    } = req.body || {};
+    await exec(
+      `UPDATE dbo.banner
+       SET tieu_de = @tieu_de, mo_ta = @mo_ta, hinh_anh = @hinh, lien_ket = @link,
+           bat_dau = @bd, ket_thuc = @kt, thu_tu = @thu_tu, trang_thai = @tt
+       WHERE id = @id`,
+      { id, tieu_de, mo_ta, hinh: hinh_anh, link: lien_ket, bd: bat_dau, kt: ket_thuc, thu_tu: Number(thu_tu || 0), tt: trang_thai }
+    );
+    res.json(await queryOne(`SELECT * FROM dbo.banner WHERE id = @id`, { id }));
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.delete('/banners/:id', async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    await exec(`DELETE FROM dbo.banner WHERE id = @id`, { id });
+    res.json({ message: 'Đã xóa banner.' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 router.put('/banners/:id/toggle', async (req, res) => {
   try {
     const id = Number(req.params.id);
@@ -1216,6 +1255,43 @@ router.post('/news', async (req, res) => {
       { tieu_de, tom_tat, noi_dung, hinh: hinh_anh, loai, ngay: ngay_dang }
     );
     res.status(201).json(await queryOne(`SELECT * FROM dbo.tin_tuc WHERE id = @id`, { id }));
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.put('/news/:id', async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const existing = await queryOne(`SELECT * FROM dbo.tin_tuc WHERE id = @id`, { id });
+    if (!existing) return res.status(404).json({ error: 'Không tìm thấy tin tức.' });
+    const {
+      tieu_de = existing.tieu_de,
+      tom_tat = existing.tom_tat,
+      noi_dung = existing.noi_dung,
+      hinh_anh = existing.hinh_anh,
+      loai = existing.loai,
+      ngay_dang = existing.ngay_dang,
+      trang_thai = existing.trang_thai,
+    } = req.body || {};
+    await exec(
+      `UPDATE dbo.tin_tuc
+       SET tieu_de = @tieu_de, tom_tat = @tom_tat, noi_dung = @noi_dung, hinh_anh = @hinh,
+           loai = @loai, ngay_dang = @ngay, trang_thai = @tt
+       WHERE id = @id`,
+      { id, tieu_de, tom_tat, noi_dung, hinh: hinh_anh, loai, ngay: ngay_dang, tt: trang_thai }
+    );
+    res.json(await queryOne(`SELECT * FROM dbo.tin_tuc WHERE id = @id`, { id }));
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.delete('/news/:id', async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    await exec(`DELETE FROM dbo.tin_tuc WHERE id = @id`, { id });
+    res.json({ message: 'Đã xóa bài viết.' });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

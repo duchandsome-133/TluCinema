@@ -10,14 +10,13 @@ export default function Footer() {
     <footer className="bg-[#f4f6f9] border-t-4 border-[#03599d] text-slate-600 mt-16 no-print">
       <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
         <div>
-          <div className="flex items-center gap-2.5 mb-4">
-            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#03599d] to-[#3db1f3] flex items-center justify-center shadow">
-              <Film className="w-6 h-6 text-white" />
-            </div>
-            <div className="font-oswald font-bold text-[26px] text-[#03599d]">
-              TLU<span className="text-[#f97316]">CINEMA</span>
-            </div>
-          </div>
+          <Link to="/" className="inline-block mb-4">
+            <img
+              src="/images/tlu-cinema-logo.webp"
+              alt="TLU Cinema"
+              className="h-[64px] w-auto object-contain"
+            />
+          </Link>
           <p className="text-sm leading-relaxed mb-4">
             Hệ thống rạp chiếu phim trực tuyến trẻ trung dành cho sinh viên và gia đình Việt — chất lượng chiếu phim hiện đại, giá vé hợp lý chỉ từ 50.000đ.
           </p>

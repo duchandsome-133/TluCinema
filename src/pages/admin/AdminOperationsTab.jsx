@@ -33,7 +33,7 @@ export default function AdminOperationsTab({ branches }) {
   const handleCompleteRefund = async (id) => {
     try {
       await apiFetch(`/api/admin/refunds/${id}/complete`, { method: 'POST' });
-      showToast('Đã xác nhận hoàn tiền và gửi email cho khách hàng (FR-34).');
+      showToast('Đã xác nhận hoàn tiền và gửi email cho khách hàng.');
       loadRefunds();
     } catch (err) {
       showToast(err.message, 'error');
@@ -68,7 +68,7 @@ export default function AdminOperationsTab({ branches }) {
             onClick={() => downloadWithAuth('/api/admin/orders/export/xlsx', 'TLU_Cinema_DonHang.xlsx').then(() => showToast('Đã xuất file Excel đơn hàng!'))}
             className="btn-beta px-4 py-1.5 rounded-lg text-xs font-oswald uppercase font-bold flex items-center gap-1.5 cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5" /> Xuất Excel (FR-39)
+            <Download className="w-3.5 h-3.5" /> Xuất Excel
           </button>
         )}
       </div>
@@ -248,7 +248,7 @@ export default function AdminOperationsTab({ branches }) {
             </div>
             {detail.printLogs?.length > 0 && (
               <div>
-                <h4 className="font-bold text-xs uppercase text-slate-500 mb-1">Lịch sử in vé (BR-12: {detail.printLogs.length} lượt)</h4>
+                <h4 className="font-bold text-xs uppercase text-slate-500 mb-1">Lịch sử in vé ({detail.printLogs.length} lượt)</h4>
                 <ul className="space-y-1 text-xs">
                   {detail.printLogs.map((l) => (
                     <li key={l.id} className="bg-amber-50 px-3 py-1 rounded">

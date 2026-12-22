@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Plus, Trash2, Lock, Unlock, XCircle, Eye, EyeOff } from 'lucide-react';
+import { Plus, Trash2, Lock, Unlock, XCircle, Eye, EyeOff, Pencil } from 'lucide-react';
 import { apiFetch, formatMoney, formatDateTimeVN, formatDateVN } from '../../api';
 import { useApp } from '../../context/AppContext';
 import AdminMoviesSection from './AdminMoviesSection';
@@ -24,6 +24,8 @@ export default function AdminCatalogTab({ section, branches, reloadBranches }) {
   const [promoForm, setPromoForm] = useState({ ma: '', mo_ta: '', loai_giam: 'phan_tram', muc_giam: 15, han_dung: '2027-12-31', so_luot_toi_da: 100 });
   const [comboForm, setComboForm] = useState({ ten: '', mo_ta: '', gia: 65000 });
   const [roomForm, setRoomForm] = useState({ chi_nhanh_id: '', ten_phong: '', so_hang: 7, so_cot: 10 });
+  const [bannerModal, setBannerModal] = useState(null);
+  const [newsModal, setNewsModal] = useState(null);
 
   const loadAll = () => {
     if (section === 'rooms') apiFetch('/api/admin/rooms').then(setRooms).catch(() => {});
@@ -120,7 +122,7 @@ export default function AdminCatalogTab({ section, branches, reloadBranches }) {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="bg-white p-5 rounded-xl border border-slate-200 space-y-3">
-          <h3 className="font-oswald uppercase text-lg font-bold text-[#03599d]">Bảng giá vé (FR-23)</h3>
+          <h3 className="font-oswald uppercase text-lg font-bold text-[#03599d]">Bảng giá vé</h3>
           {prices.map((p, idx) => (
             <div key={p.id} className="flex items-center justify-between text-sm">
               <span>{p.loai_ghe === 'vip' ? 'Ghế VIP' : 'Ghế Thường'} — {p.loai_ngay === 'cuoi_tuan' ? 'Cuối tuần' : 'Ngày thường'}</span>
@@ -138,7 +140,7 @@ export default function AdminCatalogTab({ section, branches, reloadBranches }) {
         </div>
 
         <div className="bg-white p-5 rounded-xl border border-slate-200 space-y-3">
-          <h3 className="font-oswald uppercase text-lg font-bold text-[#03599d]">Cấu hình hệ thống (BR-07)</h3>
+          <h3 className="font-oswald uppercase text-lg font-bold text-[#03599d]">Cấu hình hệ thống</h3>
           {configs.map((c) => (
             <div key={c.khoa} className="flex items-center justify-between gap-2 text-xs">
               <span className="text-slate-600 flex-1">{c.mo_ta}</span>
@@ -164,11 +166,11 @@ export default function AdminCatalogTab({ section, branches, reloadBranches }) {
               await apiFetch('/api/admin/branches', { method: 'POST', body: JSON.stringify(branchForm) });
               setBranchForm({ ten: '', dia_chi: '', so_dien_thoai: '' });
               reloadBranches();
-              showToast('Đã thêm chi nhánh rạp mới (FR-40)!');
+              showToast('Đã thêm chi nhánh rạp mới!');
             }}
             className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2 text-xs"
           >
-            <h4 className="font-oswald uppercase font-bold text-[#03599d] text-sm">Thêm chi nhánh rạp (FR-40)</h4>
+            <h4 className="font-oswald uppercase font-bold text-[#03599d] text-sm">Thêm chi nhánh rạp</h4>
             <input required placeholder="Tên chi nhánh" value={branchForm.ten} onChange={(e) => setBranchForm({ ...branchForm, ten: e.target.value })} className="w-full px-3 py-1.5 rounded border bg-white" />
             <input required placeholder="Địa chỉ" value={branchForm.dia_chi} onChange={(e) => setBranchForm({ ...branchForm, dia_chi: e.target.value })} className="w-full px-3 py-1.5 rounded border bg-white" />
             <input required placeholder="Số điện thoại" value={branchForm.so_dien_thoai} onChange={(e) => setBranchForm({ ...branchForm, so_dien_thoai: e.target.value })} className="w-full px-3 py-1.5 rounded border bg-white" />
@@ -176,10 +178,10 @@ export default function AdminCatalogTab({ section, branches, reloadBranches }) {
           </form>
 
           <form
-            onSubmit={(e) => { e.preventDefault(); act(() => apiFetch('/api/admin/staff', { method: 'POST', body: JSON.stringify({ ...staffForm, chi_nhanh_id: staffForm.chi_nhanh_id || branches[0]?.id }) }), 'Đã tạo tài khoản nhân viên & gán chi nhánh (FR-43)!'); }}
+            onSubmit={(e) => { e.preventDefault(); act(() => apiFetch('/api/admin/staff', { method: 'POST', body: JSON.stringify({ ...staffForm, chi_nhanh_id: staffForm.chi_nhanh_id || branches[0]?.id }) }), 'Đã tạo tài khoản nhân viên & gán chi nhánh!'); }}
             className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2 text-xs"
           >
-            <h4 className="font-oswald uppercase font-bold text-[#03599d] text-sm">Tạo tài khoản nhân viên (FR-43)</h4>
+            <h4 className="font-oswald uppercase font-bold text-[#03599d] text-sm">Tạo tài khoản nhân viên</h4>
             <div className="grid grid-cols-2 gap-2">
               <input required placeholder="Họ tên" value={staffForm.ho_ten} onChange={(e) => setStaffForm({ ...staffForm, ho_ten: e.target.value })} className="px-3 py-1.5 rounded border bg-white" />
               <input required type="email" placeholder="Email" value={staffForm.email} onChange={(e) => setStaffForm({ ...staffForm, email: e.target.value })} className="px-3 py-1.5 rounded border bg-white" />
@@ -229,7 +231,7 @@ export default function AdminCatalogTab({ section, branches, reloadBranches }) {
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
-          <h4 className="font-oswald uppercase font-bold text-[#03599d]">Mã giảm giá (FR-24)</h4>
+          <h4 className="font-oswald uppercase font-bold text-[#03599d]">Mã giảm giá</h4>
           <form onSubmit={(e) => { e.preventDefault(); act(() => apiFetch('/api/admin/promos', { method: 'POST', body: JSON.stringify(promoForm) }), 'Đã tạo mã giảm giá!'); }} className="flex flex-wrap gap-2 text-xs">
             <input required placeholder="Mã (VD: TLU30)" value={promoForm.ma} onChange={(e) => setPromoForm({ ...promoForm, ma: e.target.value.toUpperCase() })} className="px-2 py-1.5 rounded border w-28 font-mono" />
             <input type="number" required value={promoForm.muc_giam} onChange={(e) => setPromoForm({ ...promoForm, muc_giam: Number(e.target.value) })} className="px-2 py-1.5 rounded border w-20" />
@@ -247,7 +249,7 @@ export default function AdminCatalogTab({ section, branches, reloadBranches }) {
         </div>
 
         <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
-          <h4 className="font-oswald uppercase font-bold text-[#03599d]">Combo bắp nước (FR-49)</h4>
+          <h4 className="font-oswald uppercase font-bold text-[#03599d]">Combo bắp nước</h4>
           <form onSubmit={(e) => { e.preventDefault(); act(() => apiFetch('/api/admin/combos', { method: 'POST', body: JSON.stringify(comboForm) }), 'Đã thêm combo!'); }} className="flex flex-wrap gap-2 text-xs">
             <input required placeholder="Tên combo" value={comboForm.ten} onChange={(e) => setComboForm({ ...comboForm, ten: e.target.value })} className="px-2 py-1.5 rounded border flex-1" />
             <input type="number" required value={comboForm.gia} onChange={(e) => setComboForm({ ...comboForm, gia: Number(e.target.value) })} className="px-2 py-1.5 rounded border w-24" />
@@ -267,7 +269,7 @@ export default function AdminCatalogTab({ section, branches, reloadBranches }) {
       </div>
 
       <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-2">
-        <h4 className="font-oswald uppercase font-bold text-[#03599d]">Duyệt bình luận / đánh giá phim (FR-47)</h4>
+        <h4 className="font-oswald uppercase font-bold text-[#03599d]">Duyệt bình luận / đánh giá phim</h4>
         {reviews.map((r) => (
           <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 px-3 py-2 rounded text-xs">
             <div>
@@ -285,24 +287,208 @@ export default function AdminCatalogTab({ section, branches, reloadBranches }) {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-2 text-xs">
-          <h4 className="font-oswald uppercase font-bold text-[#03599d]">Banner trang chủ (FR-48)</h4>
+          <div className="flex items-center justify-between mb-1">
+            <h4 className="font-oswald uppercase font-bold text-[#03599d]">Banner trang chủ</h4>
+            <button
+              type="button"
+              onClick={() => setBannerModal({ tieu_de: '', mo_ta: '', hinh_anh: '/assets/banner-1.jpg', lien_ket: '/phim', bat_dau: '2026-12-01', ket_thuc: '2027-03-31', thu_tu: banners.length + 1 })}
+              className="btn-beta px-2.5 py-1 rounded font-oswald uppercase font-bold flex items-center gap-1 cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" /> Thêm banner
+            </button>
+          </div>
           {banners.map((b) => (
-            <div key={b.id} className="flex justify-between items-center bg-slate-50 px-3 py-1.5 rounded">
-              <span className="truncate flex-1 pr-2"><strong>{b.tieu_de}</strong> ({formatDateVN(b.bat_dau)} – {formatDateVN(b.ket_thuc)})</span>
-              <button onClick={() => act(() => apiFetch(`/api/admin/banners/${b.id}/toggle`, { method: 'PUT' }), 'Đã đổi trạng thái banner')} className="underline text-[#03599d] cursor-pointer">{b.trang_thai === 'hien_thi' ? 'Ẩn' : 'Hiện'}</button>
+            <div key={b.id} className="flex justify-between items-center gap-2 bg-slate-50 px-3 py-1.5 rounded">
+              <span className="truncate flex-1"><strong>{b.tieu_de}</strong> ({formatDateVN(b.bat_dau)} – {formatDateVN(b.ket_thuc)})</span>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setBannerModal({ ...b, bat_dau: String(b.bat_dau || '').slice(0, 10), ket_thuc: String(b.ket_thuc || '').slice(0, 10) })}
+                  className="text-slate-600 hover:text-[#03599d] inline-flex items-center gap-0.5 cursor-pointer"
+                >
+                  <Pencil className="w-3.5 h-3.5" /> Sửa
+                </button>
+                <button
+                  type="button"
+                  onClick={() => act(() => apiFetch(`/api/admin/banners/${b.id}/toggle`, { method: 'PUT' }), 'Đã đổi trạng thái banner')}
+                  className="underline text-[#03599d] cursor-pointer"
+                >
+                  {b.trang_thai === 'hien_thi' ? 'Ẩn' : 'Hiện'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => act(() => apiFetch(`/api/admin/banners/${b.id}`, { method: 'DELETE' }), 'Đã xóa banner')}
+                  className="text-red-500 hover:text-red-700 cursor-pointer"
+                  title="Xóa banner"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
           ))}
         </div>
+
         <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-2 text-xs">
-          <h4 className="font-oswald uppercase font-bold text-[#03599d]">Tin tức & Khuyến mãi (FR-48)</h4>
+          <div className="flex items-center justify-between mb-1">
+            <h4 className="font-oswald uppercase font-bold text-[#03599d]">Tin tức & Khuyến mãi</h4>
+            <button
+              type="button"
+              onClick={() => setNewsModal({ tieu_de: '', tom_tat: '', noi_dung: '', hinh_anh: '/assets/banner-2.jpg', loai: 'khuyen_mai', ngay_dang: new Date().toISOString().slice(0, 10) })}
+              className="btn-beta px-2.5 py-1 rounded font-oswald uppercase font-bold flex items-center gap-1 cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" /> Thêm tin
+            </button>
+          </div>
           {news.map((n) => (
-            <div key={n.id} className="flex justify-between items-center bg-slate-50 px-3 py-1.5 rounded">
-              <span className="truncate flex-1 pr-2"><strong>{n.tieu_de}</strong></span>
-              <button onClick={() => act(() => apiFetch(`/api/admin/news/${n.id}/toggle`, { method: 'PUT' }), 'Đã đổi trạng thái bài viết')} className="underline text-[#03599d] cursor-pointer">{n.trang_thai === 'hien_thi' ? 'Ẩn' : 'Hiện'}</button>
+            <div key={n.id} className="flex justify-between items-center gap-2 bg-slate-50 px-3 py-1.5 rounded">
+              <span className="truncate flex-1"><strong>{n.tieu_de}</strong></span>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setNewsModal({ ...n, ngay_dang: String(n.ngay_dang || '').slice(0, 10) })}
+                  className="text-slate-600 hover:text-[#03599d] inline-flex items-center gap-0.5 cursor-pointer"
+                >
+                  <Pencil className="w-3.5 h-3.5" /> Sửa
+                </button>
+                <button
+                  type="button"
+                  onClick={() => act(() => apiFetch(`/api/admin/news/${n.id}/toggle`, { method: 'PUT' }), 'Đã đổi trạng thái bài viết')}
+                  className="underline text-[#03599d] cursor-pointer"
+                >
+                  {n.trang_thai === 'hien_thi' ? 'Ẩn' : 'Hiện'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => act(() => apiFetch(`/api/admin/news/${n.id}`, { method: 'DELETE' }), 'Đã xóa bài viết')}
+                  className="text-red-500 hover:text-red-700 cursor-pointer"
+                  title="Xóa bài viết"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
           ))}
         </div>
       </div>
+
+      {/* Modal Add/Edit Banner */}
+      {bannerModal && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const isEdit = Boolean(bannerModal.id);
+              await act(
+                () => apiFetch(isEdit ? `/api/admin/banners/${bannerModal.id}` : '/api/admin/banners', {
+                  method: isEdit ? 'PUT' : 'POST',
+                  body: JSON.stringify(bannerModal),
+                }),
+                isEdit ? 'Đã cập nhật banner!' : 'Đã thêm banner mới!'
+              );
+              setBannerModal(null);
+            }}
+            className="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-3 text-xs"
+          >
+            <h3 className="font-oswald uppercase text-lg font-bold text-[#03599d]">
+              {bannerModal.id ? 'Sửa Banner trang chủ' : 'Thêm Banner trang chủ'}
+            </h3>
+            <div>
+              <label className="block font-semibold mb-1">Tiêu đề banner</label>
+              <input required value={bannerModal.tieu_de || ''} onChange={(e) => setBannerModal({ ...bannerModal, tieu_de: e.target.value })} className="w-full px-3 py-2 border rounded-lg" />
+            </div>
+            <div>
+              <label className="block font-semibold mb-1">Mô tả ngắn</label>
+              <textarea rows={2} value={bannerModal.mo_ta || ''} onChange={(e) => setBannerModal({ ...bannerModal, mo_ta: e.target.value })} className="w-full px-3 py-2 border rounded-lg" />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block font-semibold mb-1">Đường dẫn ảnh</label>
+                <input required value={bannerModal.hinh_anh || ''} onChange={(e) => setBannerModal({ ...bannerModal, hinh_anh: e.target.value })} className="w-full px-3 py-2 border rounded-lg" />
+              </div>
+              <div>
+                <label className="block font-semibold mb-1">Liên kết khi bấm</label>
+                <input value={bannerModal.lien_ket || ''} onChange={(e) => setBannerModal({ ...bannerModal, lien_ket: e.target.value })} className="w-full px-3 py-2 border rounded-lg" />
+              </div>
+            </div>
+            <div className="grid grid-cols-3 gap-3">
+              <div>
+                <label className="block font-semibold mb-1">Ngày bắt đầu</label>
+                <input type="date" required value={bannerModal.bat_dau || ''} onChange={(e) => setBannerModal({ ...bannerModal, bat_dau: e.target.value })} className="w-full px-3 py-2 border rounded-lg" />
+              </div>
+              <div>
+                <label className="block font-semibold mb-1">Ngày kết thúc</label>
+                <input type="date" required value={bannerModal.ket_thuc || ''} onChange={(e) => setBannerModal({ ...bannerModal, ket_thuc: e.target.value })} className="w-full px-3 py-2 border rounded-lg" />
+              </div>
+              <div>
+                <label className="block font-semibold mb-1">Thứ tự</label>
+                <input type="number" value={bannerModal.thu_tu ?? 0} onChange={(e) => setBannerModal({ ...bannerModal, thu_tu: Number(e.target.value) })} className="w-full px-3 py-2 border rounded-lg" />
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button type="button" onClick={() => setBannerModal(null)} className="px-4 py-2 rounded-lg border border-slate-300 font-semibold cursor-pointer">Hủy</button>
+              <button type="submit" className="btn-beta px-5 py-2 rounded-lg font-oswald uppercase font-bold cursor-pointer">Lưu banner</button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Modal Add/Edit News */}
+      {newsModal && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const isEdit = Boolean(newsModal.id);
+              await act(
+                () => apiFetch(isEdit ? `/api/admin/news/${newsModal.id}` : '/api/admin/news', {
+                  method: isEdit ? 'PUT' : 'POST',
+                  body: JSON.stringify(newsModal),
+                }),
+                isEdit ? 'Đã cập nhật bài viết!' : 'Đã thêm bài viết mới!'
+              );
+              setNewsModal(null);
+            }}
+            className="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-3 text-xs"
+          >
+            <h3 className="font-oswald uppercase text-lg font-bold text-[#03599d]">
+              {newsModal.id ? 'Sửa Tin tức & Khuyến mãi' : 'Thêm Tin tức & Khuyến mãi'}
+            </h3>
+            <div>
+              <label className="block font-semibold mb-1">Tiêu đề</label>
+              <input required value={newsModal.tieu_de || ''} onChange={(e) => setNewsModal({ ...newsModal, tieu_de: e.target.value })} className="w-full px-3 py-2 border rounded-lg" />
+            </div>
+            <div>
+              <label className="block font-semibold mb-1">Tóm tắt</label>
+              <textarea rows={2} value={newsModal.tom_tat || ''} onChange={(e) => setNewsModal({ ...newsModal, tom_tat: e.target.value })} className="w-full px-3 py-2 border rounded-lg" />
+            </div>
+            <div>
+              <label className="block font-semibold mb-1">Nội dung chi tiết</label>
+              <textarea rows={4} value={newsModal.noi_dung || ''} onChange={(e) => setNewsModal({ ...newsModal, noi_dung: e.target.value })} className="w-full px-3 py-2 border rounded-lg" />
+            </div>
+            <div className="grid grid-cols-3 gap-3">
+              <div>
+                <label className="block font-semibold mb-1">Loại</label>
+                <select value={newsModal.loai || 'khuyen_mai'} onChange={(e) => setNewsModal({ ...newsModal, loai: e.target.value })} className="w-full px-3 py-2 border rounded-lg bg-white">
+                  <option value="khuyen_mai">Khuyến mãi</option>
+                  <option value="tin_tuc">Tin tức</option>
+                </select>
+              </div>
+              <div>
+                <label className="block font-semibold mb-1">Ngày đăng</label>
+                <input type="date" value={newsModal.ngay_dang || ''} onChange={(e) => setNewsModal({ ...newsModal, ngay_dang: e.target.value })} className="w-full px-3 py-2 border rounded-lg" />
+              </div>
+              <div>
+                <label className="block font-semibold mb-1">Đường dẫn ảnh</label>
+                <input value={newsModal.hinh_anh || ''} onChange={(e) => setNewsModal({ ...newsModal, hinh_anh: e.target.value })} className="w-full px-3 py-2 border rounded-lg" />
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button type="button" onClick={() => setNewsModal(null)} className="px-4 py-2 rounded-lg border border-slate-300 font-semibold cursor-pointer">Hủy</button>
+              <button type="submit" className="btn-beta px-5 py-2 rounded-lg font-oswald uppercase font-bold cursor-pointer">Lưu bài viết</button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }
